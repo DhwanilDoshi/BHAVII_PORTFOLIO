@@ -45,6 +45,7 @@ taped prints and her own doodles fly in and stick around her as you scroll throu
 │   ├── input/                     # reference photo cut-outs
 │   ├── raw/                       # AI shape + textured intermediates
 │   ├── preview/                   # render checks (texture, rig, site)
+│   ├── requirements-lock.txt      # exact Python packages used
 │   └── *.py                       # generation, texture projection, rigging scripts
 ├── _design/picker/       # visual option picker used to lock the design direction
 ├── PORTFOLIO_PLAN.md     # the design plan / brief
@@ -66,21 +67,26 @@ npm run build && npm start
 ```
 
 No environment variables are needed. To deploy, import the repo on [Vercel](https://vercel.com/new) and set the **Root Directory** to `portfolio`.
+To redeploy the existing project from a fresh clone instead, run `npx vercel link` in `portfolio/` and pick the `bhavi-doshi` project.
 
 ## Rebuild the 3D figure (optional)
 
-You need an NVIDIA GPU with CUDA, Python, and Blender. The Hunyuan3D-2 source isn't committed, so clone it first:
+You need an NVIDIA GPU with CUDA 12.x, Python 3.11, and Blender 5 (the figure was made with `C:\BLENDER\blender.exe`).
+The Hunyuan3D-2 source isn't committed, so clone it at the exact commit that was used:
 
 ```bash
 cd figure
 git clone https://github.com/Tencent/Hunyuan3D-2.git hy3d
-python -m venv .venv && .venv/Scripts/pip install -r hy3d/requirements.txt
+git -C hy3d checkout f8db63096c8282cb27354314d896feba5ba6ff8a
+py -3.11 -m venv .venv && .venv/Scripts/pip install -r requirements-lock.txt   # exact versions that worked
 
 .venv/Scripts/python gen_local.py 256 30     # AI base shape from input/*.png → raw/shape_mv.glb (~2 min on GPU)
 python erode_inputs.py                       # trims the white fringe off the photo cut-outs
 blender -b --factory-startup --python project_texture.py -- raw/shape_mv.glb raw/textured.glb
 blender -b --factory-startup --python process_figure.py  -- raw/textured.glb ../portfolio/public/models/bhavi.glb
 ```
+
+The first run downloads the Hunyuan3D-2mini / 2mv model weights (several GB) from Hugging Face. They're cached in `~/.cache/huggingface`, not in this repo.
 
 The rig is deliberately small (spine, neck, head). Her arms are fused to the body in the AI mesh, so the site animates
 breathing, a lean, a nod and a cursor-following head turn instead of arm moves.
