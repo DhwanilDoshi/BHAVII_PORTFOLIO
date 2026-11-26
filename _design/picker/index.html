@@ -1,0 +1,1026 @@
+<title>Bhavi Portfolio Picker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&family=Playfair+Display:ital,wght@0,700;1,400;1,700&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@500&family=Tiro+Devanagari+Hindi&display=swap">
+<style>
+/* Layout: a designer's contact sheet. One numbered decision per section, each a row of live specimen cards you can pick.
+   Single deliberate look: Bhavi's own cream + orange world (from her PDF portfolio), with her studio's black + gold where a demo needs it. */
+:root{
+  color-scheme: light;
+  --cream:#FFF7DC; --paper:#FFFCF1; --orange:#E8730C; --orange-deep:#A84C00; --ink:#1F1712; --muted:#6B5B4D; --line:#EAD9AE;
+  --gold:#F0CD85; --gold-deep:#CC9A52; --night:#0E0B08; --night-2:#1C1610; --sand:#F4EFE4;
+  --display:"Montserrat","Arial Black",system-ui,sans-serif;
+  --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  --body:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --deva:"Tiro Devanagari Hindi","Noto Sans Devanagari","Mangal",serif;
+}
+*{box-sizing:border-box}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;margin:0;padding-inline:clamp(16px,4vw,56px);padding-block:0 120px;overflow-x:hidden}
+h1,h2,h3{text-wrap:balance;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto}
+
+/* header */
+.top{padding-block:clamp(40px,7vw,88px) 32px;display:grid;gap:18px;border-bottom:2px solid var(--ink)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--orange-deep);margin:0}
+.top h1{font-family:var(--display);font-weight:900;font-size:clamp(48px,10vw,128px);line-height:.9;letter-spacing:-.03em;color:var(--orange)}
+.top h1 em{font-family:var(--serif);font-weight:400;font-style:italic;color:var(--ink);letter-spacing:-.01em}
+.lede{max-width:62ch;font-size:18px;margin:0;color:var(--ink)}
+.howto{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;color:var(--muted);margin:0;padding:0;list-style:none}
+.howto b{color:var(--ink)}
+.savestate{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+/* sections */
+.sec{padding-block:56px 8px;border-bottom:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:baseline;margin-bottom:22px}
+.num{font-family:var(--display);font-weight:900;font-size:clamp(40px,6vw,64px);line-height:.9;color:var(--orange)}
+.sec-head h2{font-family:var(--display);font-weight:900;font-size:clamp(26px,3.6vw,40px);letter-spacing:-.02em;line-height:1}
+.sec-head p{grid-column:2;margin:0;color:var(--muted);max-width:68ch}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
+.opt{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,box-shadow .2s,transform .2s}
+.opt.picked{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange),0 14px 30px -18px rgba(168,76,0,.6)}
+.demo{position:relative;height:300px;overflow:hidden;background:var(--sand);isolation:isolate}
+.demo.dark{background:radial-gradient(120% 90% at 50% 30%,var(--night-2),var(--night))}
+.demo.orange{background:var(--orange)}
+.demo.cream{background:var(--cream)}
+.meta{padding:16px 18px 18px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;flex:1}
+.code{font-family:var(--mono);font-size:12px;background:var(--ink);color:var(--cream);border-radius:6px;padding:3px 7px;margin-top:3px}
+.meta h3{font-family:var(--body);font-weight:600;font-size:18px;line-height:1.25}
+.meta p{grid-column:1/-1;margin:4px 0 12px;font-size:14.5px;color:var(--muted)}
+.pick{grid-column:1/-1;justify-self:start;align-self:end;border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:8px 18px;font-weight:600;font-size:14px;cursor:pointer;transition:background .15s,color .15s}
+.pick:hover{background:var(--ink);color:var(--cream)}
+.opt.picked .pick{background:var(--orange);border-color:var(--orange);color:#fff}
+.replay{position:absolute;right:10px;bottom:10px;z-index:5;font-family:var(--mono);font-size:11px;border:0;border-radius:999px;padding:6px 10px;background:rgba(31,23,18,.8);color:var(--cream);cursor:pointer}
+.hint{position:absolute;left:12px;top:10px;z-index:5;font-family:var(--mono);font-size:11px;color:var(--muted);pointer-events:none}
+.dark .hint{color:#bfae8d}
+.orange .hint{color:#ffe3c2}
+.notebox{margin-top:16px;display:grid;gap:6px}
+.notebox label{font-size:13px;color:var(--muted)}
+textarea.note{width:100%;min-height:56px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);padding:10px 12px;font:inherit;font-size:15px;color:var(--ink)}
+
+/* bottom bar */
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--cream);border-radius:999px;padding:8px 8px 8px 20px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);max-width:calc(100% - 32px)}
+.bar span{font-weight:600;white-space:nowrap}
+.bar button{border:0;border-radius:999px;background:var(--orange);color:#fff;padding:9px 16px;font-weight:600;cursor:pointer;white-space:nowrap}
+.copied{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:51;background:var(--orange);color:#fff;border-radius:10px;padding:8px 14px;font-size:14px}
+#copyArea{position:fixed;left:16px;right:16px;bottom:84px;z-index:52;height:180px}
+
+/* ---- 1. palette mocks ---- */
+.mock{position:absolute;inset:0;padding:22px;display:flex;flex-direction:column;justify-content:space-between}
+.mock .big{font-size:40px;line-height:.95}
+.mock .sw{display:flex;gap:6px}
+.mock .sw i{width:28px;height:28px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+.m-her{background:var(--cream);color:var(--orange)}
+.m-her .big{font-family:var(--display);font-weight:900;letter-spacing:-.03em}
+.m-her small{color:var(--ink);font-size:13px}
+.m-studio{background:var(--night);color:var(--sand)}
+.m-studio .big{font-family:var(--serif);font-weight:700}
+.m-studio .big em{color:var(--gold);font-weight:400}
+.m-studio small{color:#948C78;font-size:13px}
+.m-hybrid{background:var(--cream);color:var(--orange);animation:hyb 6s ease-in-out infinite alternate}
+.m-hybrid .big{font-family:var(--display);font-weight:900;letter-spacing:-.03em;animation:hybt 6s ease-in-out infinite alternate}
+.m-hybrid .big em{font-family:var(--serif);font-weight:400}
+.m-hybrid small{font-size:13px;animation:hybs 6s ease-in-out infinite alternate}
+@keyframes hyb{0%,25%{background:var(--cream)}75%,100%{background:var(--night)}}
+@keyframes hybt{0%,25%{color:var(--orange)}75%,100%{color:var(--gold)}}
+@keyframes hybs{0%,25%{color:var(--ink)}75%,100%{color:#948C78}}
+
+/* ---- 2. 3D ---- */
+canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+canvas.gl.clicky{cursor:pointer}
+.av-stage{position:absolute;inset:0;perspective:700px;overflow:hidden;background:var(--orange)}
+.av-sun{position:absolute;width:62%;aspect-ratio:1;border-radius:50%;left:19%;top:16%;background:radial-gradient(circle at 35% 35%,#FFD9A8,#F59A3C 60%,#D86A08);transition:transform .2s ease-out}
+.av-wrap{position:absolute;left:50%;bottom:-2px;width:86%;transform-style:preserve-3d;transition:transform .15s ease-out;translate:-50% 0}
+.av-wrap img{display:block;width:100%;filter:drop-shadow(0 18px 18px rgba(80,30,0,.35));animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.av-bubble{position:absolute;right:8%;top:14%;background:var(--paper);color:var(--ink);font-family:var(--serif);font-style:italic;font-size:20px;padding:8px 16px;border-radius:18px 18px 18px 4px;transform:scale(0) rotate(-8deg);transform-origin:0 100%;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.av-stage:hover .av-bubble,.av-stage.say .av-bubble{transform:scale(1) rotate(-4deg)}
+.box-label{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-family:var(--deva);color:#ffe3c2;font-size:22px;pointer-events:none}
+
+/* ---- 3. intro text ---- */
+.center{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
+.rise{font-family:var(--display);font-weight:900;font-size:clamp(44px,6vw,64px);letter-spacing:-.04em;color:var(--orange);line-height:.95}
+.rise span{display:inline-block}
+.rise.go span{animation:rise .9s cubic-bezier(.2,.9,.25,1.25) both;animation-delay:calc(var(--i)*50ms)}
+@keyframes rise{from{transform:translateY(110%) rotate(8deg);opacity:0}to{transform:none;opacity:1}}
+.rise-sub{display:block;font-family:var(--serif);font-style:italic;font-weight:400;font-size:22px;color:var(--ink);letter-spacing:0;margin-top:10px}
+.scr{font-family:var(--mono);font-size:clamp(30px,4vw,40px);color:var(--gold)}
+.scr-cap{font-family:var(--serif);font-style:italic;color:#bfae8d;font-size:18px;margin-top:8px}
+.mq{position:absolute;left:0;right:0;white-space:nowrap;display:flex;width:max-content;animation:mq 14s linear infinite}
+.mq.r{animation-direction:reverse;animation-duration:18s}
+.mq span{font-family:var(--display);font-weight:900;font-size:72px;letter-spacing:-.04em;padding-right:30px;line-height:1}
+.mq span em{font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:-.01em}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ---- 4. cursors ---- */
+.cz{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;text-align:center;padding:20px}
+.cz .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.cz .chip{border:1.5px solid currentColor;border-radius:999px;padding:6px 14px;font-size:14px}
+.cz-title{font-family:var(--serif);font-style:italic;font-size:30px}
+@media (pointer:fine){[data-cursor],[data-cursor] *{cursor:none!important}}
+#cur,#ring,#curLabel{position:fixed;left:0;top:0;z-index:100;pointer-events:none;opacity:0;transition:opacity .2s}
+#cur{width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--orange)}
+#ring{width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:1.5px solid var(--orange);transition:opacity .2s,width .25s,height .25s,margin .25s,background .25s}
+#ring.big{width:84px;height:84px;margin:-42px 0 0 -42px;background:rgba(232,115,12,.15)}
+#curLabel{background:var(--ink);color:var(--cream);font-family:var(--serif);font-style:italic;font-size:16px;padding:7px 14px;border-radius:999px;white-space:nowrap;translate:12px 12px}
+.spark{position:fixed;z-index:99;pointer-events:none;width:12px;height:12px;margin:-6px 0 0 -6px;color:var(--orange);font-size:14px;line-height:12px;text-align:center}
+
+/* ---- 5. photo ---- */
+.tiltc{position:absolute;inset:18px;border-radius:16px;background:var(--orange);transform-style:preserve-3d;transition:transform .12s ease-out}
+.tiltc img{position:absolute;bottom:0;left:50%;height:96%;translate:-50% 0;transform:translateZ(40px)}
+.tiltc .glare{position:absolute;inset:0;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.55),transparent 45%);mix-blend-mode:soft-light;pointer-events:none;border-radius:inherit}
+.tiltc .tag{position:absolute;left:16px;top:14px;font-family:var(--display);font-weight:900;color:var(--cream);font-size:30px;line-height:.9;letter-spacing:-.03em}
+.spot{position:absolute;inset:0;background:var(--cream)}
+.spot img{position:absolute;bottom:0;left:50%;height:100%;translate:-50% 0}
+.spot .top{clip-path:circle(var(--r,70px) at var(--x,50%) var(--y,30%));filter:sepia(1) saturate(4.5) hue-rotate(-12deg) brightness(1.05)}
+.spot .word{position:absolute;left:14px;top:12px;font-family:var(--serif);font-style:italic;font-size:26px;color:var(--orange)}
+.stk{position:absolute;inset:0;background:var(--cream);display:grid;place-items:end center}
+.stk img{height:94%;filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 12px 14px rgba(0,0,0,.25));transform-origin:50% 100%}
+.stk.go img{animation:pop .9s cubic-bezier(.3,1.6,.45,1) both}
+@keyframes pop{0%{transform:scale(.6) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
+.stk svg{position:absolute;right:12%;top:12%;width:90px;overflow:visible}
+.stk svg path{stroke:var(--orange);stroke-width:9;stroke-linecap:round;fill:none;stroke-dasharray:60;stroke-dashoffset:60}
+.stk.go svg path{animation:draw .5s ease-out forwards;animation-delay:calc(.5s + var(--i)*.09s)}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ---- 6. reveals ---- */
+.words{position:absolute;inset:0;margin:0;padding:26px;display:flex;align-items:center;font-family:var(--serif);font-size:23px;line-height:1.35}
+.words span{opacity:.15;transition:opacity .25s,color .25s}
+.words span.on{opacity:1}
+.words span.hl.on{color:var(--orange);font-style:italic}
+.lines{position:absolute;inset:0;padding:26px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.lines .ln{overflow:hidden;display:block}
+.lines .ln>span{display:block;font-family:var(--display);font-weight:900;font-size:clamp(28px,3.4vw,38px);letter-spacing:-.03em;line-height:1.08;transform:translateY(105%)}
+.lines .ln:nth-child(2)>span{color:var(--orange)}
+.lines.go .ln>span{transition:transform .9s cubic-bezier(.2,.8,.2,1);transform:none}
+.lines.go .ln:nth-child(2)>span{transition-delay:.12s}
+.lines.go .ln:nth-child(3)>span{transition-delay:.24s}
+.sweep{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:4px;background:var(--orange)}
+.sweep div{white-space:nowrap;font-family:var(--display);font-weight:900;font-size:64px;letter-spacing:-.04em;line-height:1;color:var(--cream);will-change:transform}
+.sweep div:nth-child(2){font-family:var(--serif);font-weight:400;font-style:italic;color:var(--ink)}
+
+/* ---- 7. work ---- */
+.hl{position:absolute;inset:0;padding:14px 18px;margin:0;list-style:none;display:flex;flex-direction:column;justify-content:center}
+.hl li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding:9px 2px;cursor:default;transition:padding .25s,color .25s}
+.hl li b{font-family:var(--display);font-weight:900;font-size:20px;letter-spacing:-.02em}
+.hl li small{font-size:12.5px;color:var(--muted);text-align:right}
+.hl li:hover{padding-left:12px;color:var(--orange)}
+.hl-prev{position:absolute;width:150px;aspect-ratio:3/2;border-radius:10px;object-fit:cover;pointer-events:none;opacity:0;transform:translate(-50%,-115%) scale(.7) rotate(-4deg);transition:opacity .2s,transform .25s;z-index:4;box-shadow:0 12px 24px -8px rgba(0,0,0,.4)}
+.hl-prev.show{opacity:1;transform:translate(-50%,-115%) scale(1) rotate(-4deg)}
+.stack{position:absolute;inset:0;overflow-y:auto;padding:14px 18px 120px;overscroll-behavior:contain}
+.stack .card{position:sticky;height:200px;border-radius:14px;overflow:hidden;margin-bottom:60px;box-shadow:0 -10px 24px -14px rgba(0,0,0,.45);background:var(--ink)}
+.stack .card img{width:100%;height:100%;object-fit:cover;display:block}
+.stack .card b{position:absolute;left:12px;bottom:10px;background:var(--paper);border-radius:999px;padding:4px 12px;font-size:13px}
+.gal{position:absolute;inset:0;display:flex;gap:14px;overflow-x:auto;padding:30px 18px;scroll-snap-type:x mandatory;cursor:grab;scrollbar-width:thin;align-items:center}
+.gal.drag{cursor:grabbing;scroll-snap-type:none}
+.gal figure{flex:0 0 72%;margin:0;scroll-snap-align:center;display:grid;gap:8px}
+.gal figure div{border-radius:14px;overflow:hidden;aspect-ratio:4/3}
+.gal img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s;pointer-events:none}
+.gal figure:hover img{transform:scale(1.06)}
+.gal figcaption{font-size:13px;color:var(--muted)}
+.gal figcaption b{color:var(--ink);font-family:var(--display);font-weight:900;font-size:16px;margin-right:6px}
+
+/* ---- 8. doodles ---- */
+.draw{position:absolute;inset:0;display:grid;place-items:center}
+.draw svg{width:92%;height:88%}
+.draw .ln{fill:none;stroke:var(--orange);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dood{position:absolute;inset:0}
+.dood svg{position:absolute;overflow:visible;transition:transform .3s ease-out}
+.dood .t{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:44px;color:var(--orange);letter-spacing:-.03em}
+.wob svg{animation:wob 2.4s ease-in-out infinite;transform-origin:50% 50%}
+.wob svg:nth-of-type(2n){animation-duration:3.1s;animation-direction:reverse}
+.wob svg:hover{animation:boing .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes wob{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg) scale(1.05)}}
+@keyframes boing{0%{transform:scale(1)}40%{transform:scale(1.4) rotate(12deg)}100%{transform:scale(1)}}
+
+/* ---- 9. brands ---- */
+.bm{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:16px;background:var(--night)}
+.bm .mq{position:relative}
+.bm .mq span{font-size:34px;color:var(--sand);padding-right:34px}
+.bm .mq span em{color:var(--gold)}
+.bm .mq span i{font-style:normal;color:var(--orange);padding-left:34px}
+.ring{position:absolute;inset:0;perspective:900px;display:grid;place-items:center;background:var(--cream)}
+.ring .rot{position:relative;width:10px;height:40px;transform-style:preserve-3d;animation:spin 16s linear infinite}
+.ring .rot span{position:absolute;left:50%;top:50%;white-space:nowrap;font-family:var(--display);font-weight:900;font-size:20px;color:var(--orange);background:var(--paper);border:1.5px solid var(--orange);border-radius:999px;padding:6px 14px;transform:translate(-50%,-50%) rotateY(var(--a)) translateZ(150px);backface-visibility:hidden}
+.ring:hover .rot{animation-play-state:paused}
+@keyframes spin{from{transform:rotateX(-12deg) rotateY(0)}to{transform:rotateX(-12deg) rotateY(-360deg)}}
+.flips{position:absolute;inset:0;padding:14px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.flip{perspective:600px}
+.flip>div{position:relative;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
+.flip:hover>div,.flip:focus-within>div{transform:rotateY(180deg)}
+.flip b,.flip span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;border-radius:12px;backface-visibility:hidden;padding:6px}
+.flip b{background:var(--paper);border:1.5px solid var(--line);font-family:var(--display);font-weight:900;font-size:15px;letter-spacing:-.01em}
+.flip span{background:var(--orange);color:#fff;transform:rotateY(180deg);font-family:var(--serif);font-style:italic;font-size:15px}
+
+/* ---- 10. numbers ---- */
+.stats{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:18px 10px;padding:20px}
+.stat{display:grid;gap:2px}
+.stat .n{font-family:var(--display);font-weight:900;font-size:52px;line-height:1;letter-spacing:-.04em;color:var(--orange);font-variant-numeric:tabular-nums;display:flex;align-items:flex-start}
+.dark .stat .n{color:var(--gold);font-family:var(--serif)}
+.stat small{font-size:13px;color:var(--muted)}
+.dark .stat small{color:#bfae8d}
+.odo{display:inline-block;height:1em;overflow:hidden}
+.odo i{display:block;font-style:normal;transition:transform 1.6s cubic-bezier(.2,.8,.15,1)}
+.odo i b{display:block;height:1em;font-weight:inherit}
+
+/* ---- 11. loaders ---- */
+.ld{position:absolute;inset:0}
+.ld-count{position:absolute;inset:0;background:var(--night);color:var(--gold);display:flex;flex-direction:column;justify-content:flex-end;padding:20px;transition:transform .8s cubic-bezier(.7,0,.2,1)}
+.ld-count .pct{font-family:var(--serif);font-size:84px;line-height:.9;font-variant-numeric:tabular-nums}
+.ld-count .lbl{font-family:var(--mono);font-size:12px;color:#bfae8d;letter-spacing:.06em}
+.ld-count .barl{height:3px;background:var(--gold);width:0;margin-top:10px}
+.ld.done .ld-count{transform:translateY(-100%)}
+.ld-under{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:44px;color:var(--orange);letter-spacing:-.03em}
+.ld-under em{font-family:var(--serif);font-weight:400;color:var(--ink)}
+.ld-stripes{position:absolute;inset:0;display:flex}
+.ld-stripes i{flex:1;background:var(--orange);transform-origin:top;transition:transform .55s cubic-bezier(.7,0,.25,1)}
+.ld-deva{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--deva);font-size:64px;color:var(--gold);transition:opacity .3s,transform .5s;text-shadow:0 2px 0 #9a6420,0 6px 16px rgba(0,0,0,.25)}
+.ld.done .ld-stripes i{transform:scaleY(0)}
+.ld.done .ld-deva{opacity:0;transform:translateY(-20px)}
+.ld-peek{position:absolute;inset:0;background:var(--orange);transition:clip-path .8s cubic-bezier(.7,0,.25,1);clip-path:circle(150% at 50% 100%)}
+.ld-peek img{position:absolute;left:50%;bottom:0;width:70%;translate:-50% 100%;transition:translate .7s cubic-bezier(.3,1.4,.5,1)}
+.ld-peek .hi{position:absolute;left:0;right:0;top:18%;text-align:center;font-family:var(--serif);font-style:italic;font-size:28px;color:var(--cream);opacity:0;transition:opacity .3s .5s}
+.ld.up .ld-peek img{translate:-50% 0}
+.ld.up .ld-peek .hi{opacity:1}
+.ld.done .ld-peek{clip-path:circle(0% at 50% 100%)}
+
+/* ---- 12. buttons ---- */
+.btnstage{position:absolute;inset:0;display:grid;place-items:center}
+.mag{border:0;border-radius:999px;background:var(--ink);color:var(--cream);padding:22px 36px;font-family:var(--display);font-weight:900;font-size:20px;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.mag span{display:inline-block;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.jel{border:0;border-radius:999px;background:var(--orange);color:#fff;padding:22px 36px;font-family:var(--display);font-weight:900;font-size:20px;cursor:pointer}
+.jel:hover{animation:jelly .7s}
+@keyframes jelly{0%{transform:scale(1,1)}30%{transform:scale(1.22,.78)}45%{transform:scale(.82,1.18)}60%{transform:scale(1.1,.9)}75%{transform:scale(.97,1.03)}100%{transform:scale(1,1)}}
+.ul{font-family:var(--serif);font-style:italic;font-size:30px;color:var(--ink);text-decoration:none;position:relative;padding-bottom:4px;cursor:pointer;background:none;border:0}
+.ul::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--orange);transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.7,0,.2,1)}
+.ul:hover::after{transform:scaleX(1);transform-origin:left}
+.ul .arr{display:inline-block;color:var(--orange);transition:transform .3s}
+.ul:hover .arr{transform:translate(6px,-6px) rotate(-10deg)}
+
+.demo.auto{height:auto}
+.demo.auto img{display:block;width:100%;height:auto}
+.newtag{font-family:var(--serif);font-style:italic;font-weight:400;font-size:.55em;color:#fff;background:var(--orange);border-radius:999px;padding:2px 10px;vertical-align:middle;letter-spacing:0}
+/* ---- 3. scroll story previews ---- */
+.demo.scrolly{height:520px;background:var(--cream)}
+.demo.scrolly .hint{top:auto;bottom:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--cream);padding:4px 10px;border-radius:999px;z-index:8}
+.sc{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.track{height:2600px;position:relative}
+.stage{position:sticky;top:0;height:520px;overflow:hidden}
+/* A photoshoot */
+.ps{background:radial-gradient(90% 70% at 50% 60%,#fff6dc,#f6e7c2)}
+.vf{position:absolute;width:26px;height:26px;border:2px solid var(--ink);z-index:3}
+.vf.tl{left:14px;top:14px;border-right:0;border-bottom:0}.vf.tr{right:14px;top:14px;border-left:0;border-bottom:0}
+.vf.bl{left:14px;bottom:14px;border-right:0;border-top:0}.vf.br{right:14px;bottom:14px;border-left:0;border-top:0}
+.ps-label{position:absolute;left:50%;top:22px;transform:translateX(-50%);text-align:center;z-index:4;display:grid;gap:2px}
+.ps-count{font-family:var(--mono);font-size:11px;color:var(--orange-deep)}
+.ps-title{font-family:var(--display);font-weight:900;font-size:22px;letter-spacing:-.02em;white-space:nowrap}
+.ps-fig{position:absolute;left:50%;bottom:14px;height:84%;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 18px 18px rgba(80,40,0,.25))}
+.ps-fig.flipx{transform:translateX(-50%) scaleX(-1)}
+.ps-fig.pop{animation:fpop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes fpop{0%{scale:.92}100%{scale:1}}
+.pol{position:absolute;margin:0;width:108px;background:#fff;padding:7px 7px 22px;box-shadow:0 10px 18px -8px rgba(0,0,0,.35);z-index:3;transform:translateY(-170%) rotate(calc(var(--r) * 3));opacity:0;transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+.pol.on{transform:rotate(var(--r));opacity:1}
+.pol::before{content:"";position:absolute;left:50%;top:-8px;width:44px;height:16px;transform:translateX(-50%) rotate(-3deg);background:rgba(235,117,10,.75)}
+.pol img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--cream)}
+.pol-txt{display:grid;place-items:center;aspect-ratio:1;background:var(--orange);color:#fff;font-family:var(--display);font-weight:900;font-size:17px;text-align:center;line-height:1.05}
+.pol-txt em{font-family:var(--serif);font-weight:400;font-size:12px}
+.pol figcaption{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-family:var(--serif);font-style:italic;font-size:12px;color:var(--ink)}
+.flash{position:absolute;inset:0;z-index:6;pointer-events:none;background:radial-gradient(circle at 50% 40%,#fff 0%,#ffe2bd 45%,rgba(235,117,10,.55) 100%);opacity:0}
+.flash.go{animation:flash .55s ease-out}
+@keyframes flash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+/* B pop-up book */
+.pb{background:linear-gradient(#f3e3bd,#ead6a6);display:grid;place-items:center;perspective:1300px}
+.book{position:relative;width:92%;height:70%;transform:rotateX(26deg);transform-style:preserve-3d;margin-top:34px}
+.page{position:absolute;top:0;bottom:0;width:50%;transform-style:preserve-3d}
+.page.left{left:0;border-radius:10px 0 0 10px;background:linear-gradient(to left,#e6d6b0 0,var(--paper) 14%);box-shadow:-6px 12px 22px -10px rgba(0,0,0,.35)}
+.page.right{right:0;border-radius:0 10px 10px 0;background:linear-gradient(to right,#e6d6b0 0,var(--paper) 14%);box-shadow:6px 12px 22px -10px rgba(0,0,0,.35)}
+.leaf{position:absolute;right:0;top:0;bottom:0;width:50%;transform-origin:left center;background:repeating-linear-gradient(45deg,var(--paper) 0 14px,#fff0d2 14px 28px);border-radius:0 10px 10px 0;transform:rotateY(0deg);opacity:0;z-index:5}
+.leaf.flip{opacity:1;transition:transform .8s cubic-bezier(.6,0,.3,1);transform:rotateY(-180deg)}
+.spread-l{position:absolute;inset:0;padding:16px 18px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.spread-l h4{margin:0;font-family:var(--display);font-weight:900;font-size:24px;letter-spacing:-.02em;line-height:.95}
+.spread-l h4 em{font-family:var(--serif);font-weight:400;color:var(--orange)}
+.spread-l p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.4}
+.spread-l .deva{font-family:var(--deva);font-size:32px;color:var(--orange);line-height:1.2}
+.spread-r{position:absolute;inset:0;transform-style:preserve-3d}
+.popu{position:absolute;bottom:6%;transform-origin:50% 100%;transform:rotateX(-90deg);transition:transform .7s cubic-bezier(.3,1.5,.5,1);transform-style:preserve-3d}
+.popu.on{transform:rotateX(-24deg)}
+.popu img{display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
+.popu.card img{width:100%;height:100%;object-fit:cover;border:4px solid #fff;border-radius:4px}
+.pb-count{position:absolute;right:14px;bottom:12px;font-family:var(--mono);font-size:11px;color:var(--orange-deep)}
+/* C mood board */
+.mb{background-color:var(--cream);background-image:linear-gradient(rgba(31,23,18,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(31,23,18,.05) 1px,transparent 1px);background-size:22px 22px}
+.mb-title{position:absolute;left:16px;top:14px;font-family:var(--display);font-weight:900;font-size:22px;line-height:.9;letter-spacing:-.02em;z-index:1}
+.mb-title em{font-family:var(--serif);font-weight:400;color:var(--orange)}
+.mb-fig{position:absolute;left:50%;bottom:12px;height:80%;transform:translateX(-50%);z-index:5;filter:drop-shadow(0 16px 16px rgba(80,40,0,.25))}
+.mbi{position:absolute;z-index:3;will-change:transform,opacity;opacity:0}
+.mbi.sw{width:58px;background:#fff;padding:5px 5px 4px;box-shadow:0 6px 12px -6px rgba(0,0,0,.35);font-family:var(--mono);font-size:8px;color:var(--ink)}
+.mbi.sw i{display:block;height:50px;margin-bottom:3px}
+.mbi.st{font-family:var(--display);font-weight:900;font-size:15px;padding:6px 12px;border-radius:999px;background:var(--orange);color:#fff;box-shadow:0 0 0 3px #fff,0 8px 12px -6px rgba(0,0,0,.35);white-space:nowrap}
+.mbi.st.serif{font-family:var(--serif);font-weight:400;font-style:italic;background:var(--ink);font-size:17px}
+.mbi.ph{width:92px;background:#fff;padding:5px;box-shadow:0 8px 14px -8px rgba(0,0,0,.4)}
+.mbi.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.mbi.ph::after{content:"";position:absolute;left:50%;top:-7px;width:38px;height:13px;transform:translateX(-50%) rotate(4deg);background:rgba(240,205,133,.85)}
+.mbi.dd{width:120px}
+.mbi.dd img{display:block;width:100%}
+
+.foot{padding-block:48px 0;color:var(--muted);font-size:14px;max-width:70ch}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media (max-width:560px){
+  .demo{height:270px}
+  .sec-head{grid-template-columns:1fr}
+  .sec-head p{grid-column:1}
+  .mq span{font-size:56px}
+  .sweep div{font-size:50px}
+  .bar{gap:8px;padding-left:16px}
+}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow">bhavi doshi · personal portfolio · round 3</p>
+  <h1>pick the <em>vibe.</em></h1>
+  <p class="lede">Every card below is a live demo of something we can build into Bhavi's portfolio, made with her own work, photo and drawings. Hover, click and scroll to try each one. Then tap <b>Pick</b> on anything you love and leave a note if you want something changed.</p>
+  <ul class="howto">
+    <li><b>Pick as many as you like.</b> Mixing options is fine.</li>
+    <li><b>Desktop shows more.</b> Cursor and hover demos need a mouse.</li>
+    <li><b>These are previews.</b> The real site will be smoother and fully 3D.</li>
+  </ul>
+  <p class="lede" style="font-size:16px"><b>New in round 3:</b> <a href="#scrollfx" style="color:var(--orange-deep)">three ways the page can move</a>. Your earlier picks are saved below.</p>
+  <div class="savestate" id="saveState" role="status">Picks save on this device</div>
+</header>
+
+<!-- 1 PALETTE -->
+<section class="sec" data-sec="palette" data-title="Colour world">
+  <div class="sec-head"><span class="num">1</span><h2>Colour world</h2>
+  <p>Her PDF portfolio lives in cream and orange. Her studio lives in black and gold. Which world should the portfolio sit in?</p></div>
+  <div class="opts">
+    <article class="opt" data-sec="palette" data-opt="A">
+      <div class="demo"><div class="mock m-her"><div class="big">hi, i'm<br>bhavi.</div><div><small>Cream + orange, from her current portfolio</small><div class="sw" style="margin-top:8px"><i style="background:#FFF7DC"></i><i style="background:#E8730C"></i><i style="background:#1F1712"></i></div></div></div></div>
+      <div class="meta"><span class="code">A</span><h3>Her world</h3><p>Warm, joyful and loud. Feels like her personality and matches the portfolio she already sends out.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="palette" data-opt="B">
+      <div class="demo"><div class="mock m-studio"><div class="big">bhavii<br><em>studio.</em></div><div><small>Black + gold, from bhaviistudio.site</small><div class="sw" style="margin-top:8px"><i style="background:#0B0A08"></i><i style="background:#F0CD85"></i><i style="background:#CC9A52"></i><i style="background:#F4EFE4"></i></div></div></div></div>
+      <div class="meta"><span class="code">B</span><h3>Studio world</h3><p>Luxe, bougie and premium. The portfolio and studio site look like one family.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="palette" data-opt="C">
+      <div class="demo"><div class="mock m-hybrid"><div class="big">her <em>→</em><br>studio.</div><div><small>Starts cream + orange, turns black + gold as you scroll</small></div></div></div>
+      <div class="meta"><span class="code">C</span><h3>Her world, then studio world</h3><p>The page opens bright and personal, then darkens into black and gold when we reach her studio. The colour change tells the story. <b>Our recommendation.</b></p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+  </div>
+  <div class="notebox"><label for="note-palette">Notes on colour</label><textarea class="note" id="note-palette" data-sec="palette" placeholder="e.g. love C, but make the orange a little softer"></textarea></div>
+</section>
+
+<!-- 2 FIGURE -->
+<section class="sec" id="figure" data-sec="figure" data-title="Her 3D figure">
+  <div class="sec-head"><span class="num">2</span><h2>Her 3D figure <em class="newtag">new</em></h2>
+  <p>Made from her photos. This figure becomes the centrepiece: it stands in the opening, turns as visitors scroll, and reacts to the mouse. These are AI concept images to choose a direction. A 3D artist builds the final model.</p></div>
+  <div class="opts figs">
+    <article class="opt" data-sec="figure" data-opt="A">
+      <div class="demo auto"><img src="img/figure_real.jpg" alt="Realistic full-body 3D figure of Bhavi on a plinth, front, side and back views"></div>
+      <div class="meta"><span class="code">A</span><h3>Realistic full body</h3><p>Her, head to toe, with a polished "model" finish: natural skin, confident pose, her strapless top and denim. Feels like a fashion campaign. Shown here with front, side and back views.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="figure" data-opt="B">
+      <div class="demo auto dark"><img src="img/figure_style.jpg" alt="Stylised animated-film style 3D figure of Bhavi"></div>
+      <div class="meta"><span class="code">B</span><h3>Stylised character</h3><p>An animated-film version of her: big eyes, smooth sculpted hair, playful and sassy. Shown as a bust here because the image credits ran out. The full-body version would stand in a pose like option A.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="figure" data-opt="C">
+      <div class="demo auto dark"><img src="img/figure_realbust.jpg" alt="Realistic 3D bust of Bhavi"></div>
+      <div class="meta"><span class="code">C</span><h3>Realistic, head and shoulders</h3><p>For comparison: the realistic version cropped to a bust. Closer to the museum recording, but you asked for full body, so this is here only for reference.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+  </div>
+  <div class="notebox"><label for="note-figure">Notes on the figure</label><textarea class="note" id="note-figure" data-sec="figure" placeholder="e.g. A, but in her mountain outfit / with sunglasses on her head"></textarea></div>
+</section>
+
+<!-- 3 SCROLL STORY -->
+<section class="sec" id="scrollfx" data-sec="scrollfx" data-title="How the page moves">
+  <div class="sec-head"><span class="num">3</span><h2>How the page moves <em class="newtag">new</em></h2>
+  <p>Three original ways her figure and content can come alive as visitors scroll. Scroll <b>inside each card</b> to play it. The figure here is her full-body concept render; on the site she'll be fully 3D.</p></div>
+  <div class="opts">
+    <article class="opt" data-sec="scrollfx" data-opt="A">
+      <div class="demo scrolly"><div class="sc" tabindex="0" aria-label="Photoshoot preview, scroll inside"><div class="track">
+        <div class="stage ps" id="ps">
+          <i class="vf tl"></i><i class="vf tr"></i><i class="vf bl"></i><i class="vf br"></i>
+          <div class="ps-label"><span class="ps-count">01/04</span><b class="ps-title">hi, i'm bhavi</b></div>
+          <img class="ps-fig" src="img/pose_front.png" alt="Bhavi full-body figure">
+          <figure class="pol" data-step="1" style="left:6%;top:24%;--r:-8deg"><img src="img/photo_cut.png" alt=""><figcaption>the girl behind it</figcaption></figure>
+          <figure class="pol" data-step="1" style="right:5%;top:46%;--r:7deg"><span class="pol-txt">B.Des<br><em>Nirma '26</em></span><figcaption>designer by degree</figcaption></figure>
+          <figure class="pol" data-step="2" style="left:4%;top:18%;--r:-6deg"><img src="img/justbee.jpg" alt=""><figcaption>JustBee</figcaption></figure>
+          <figure class="pol" data-step="2" style="right:4%;top:14%;--r:8deg"><img src="img/chao.jpg" alt=""><figcaption>Chao</figcaption></figure>
+          <figure class="pol" data-step="2" style="left:8%;top:56%;--r:5deg"><img src="img/toledo.jpg" alt=""><figcaption>Toledo Golf</figcaption></figure>
+          <figure class="pol" data-step="3" style="right:5%;top:40%;--r:-5deg"><span class="pol-txt">say hi<br><em>doshibhavii<br>@gmail.com</em></span><figcaption>let's talk</figcaption></figure>
+          <div class="flash"></div>
+        </div>
+      </div></div><span class="hint">scroll inside ↓</span></div>
+      <div class="meta"><span class="code">A</span><h3>The Photoshoot</h3><p>She's the model. Each scroll is a new shot: an orange camera flash, a new pose, and that section's content drops in as pinned polaroids around her.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="scrollfx" data-opt="B">
+      <div class="demo scrolly"><div class="sc" tabindex="0" aria-label="Pop-up book preview, scroll inside"><div class="track">
+        <div class="stage pb" id="pb">
+          <div class="book">
+            <div class="page left"><div class="spread-l"></div></div>
+            <div class="page right"><div class="spread-r"></div></div>
+            <div class="leaf"></div>
+          </div>
+          <span class="pb-count">spread 1/4</span>
+        </div>
+      </div></div><span class="hint">scroll inside ↓</span></div>
+      <div class="meta"><span class="code">B</span><h3>कलापेटी pop-up book</h3><p>The page is her art box opening like a pop-up book. Each scroll turns a page, and she and her doodles fold up out of the paper.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="scrollfx" data-opt="C">
+      <div class="demo scrolly"><div class="sc" tabindex="0" aria-label="Mood board preview, scroll inside"><div class="track">
+        <div class="stage mb" id="mb">
+          <b class="mb-title">her<br><em>mood board</em></b>
+          <img class="mb-fig" src="img/pose_front.png" alt="Bhavi full-body figure">
+        </div>
+      </div></div><span class="hint">scroll inside ↓</span></div>
+      <div class="meta"><span class="code">C</span><h3>Her mood board</h3><p>She stands confidently while her world sticks itself around her: swatches, stickers, tape, project prints and her own doodles, like a designer's desk.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+  </div>
+  <div class="notebox"><label for="note-scrollfx">Notes on how the page moves</label><textarea class="note" id="note-scrollfx" data-sec="scrollfx" placeholder="e.g. A, but add the stickers from C"></textarea></div>
+</section>
+
+<!-- 3 INTRO TEXT -->
+<section class="sec" data-sec="intro" data-title="Opening text">
+  <div class="sec-head"><span class="num">4</span><h2>How her name appears</h2>
+  <p>The first thing people see. How should "bhavi" arrive on screen?</p></div>
+  <div class="opts">
+    <article class="opt" data-sec="intro" data-opt="A">
+      <div class="demo cream"><div class="center"><div><div class="rise go" id="rise">bhavi doshi</div><span class="rise-sub">visual designer, founder, future.</span></div></div><button class="replay" data-replay="rise">replay</button></div>
+      <div class="meta"><span class="code">A</span><h3>Letters bounce up</h3><p>Each letter pops up with a little bounce. Playful and confident.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="intro" data-opt="B">
+      <div class="demo dark"><div class="center"><div><div class="scr" id="scr">bhavi</div><div class="scr-cap">her name means the future</div></div></div></div>
+      <div class="meta"><span class="code">B</span><h3>Decodes into "the future"</h3><p>Her name scrambles like code and resolves into its meaning, then back. Plays on "bhavi = future".</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="intro" data-opt="C">
+      <div class="demo orange"><div class="mq" style="top:22%"><span style="color:var(--cream)">bhavi doshi <em>✶ visual designer ✶</em>&nbsp;</span><span style="color:var(--cream)">bhavi doshi <em>✶ visual designer ✶</em>&nbsp;</span></div><div class="mq r" style="top:52%"><span style="color:var(--ink)"><em>joyous</em> · sassy · <em>future</em> ·&nbsp;</span><span style="color:var(--ink)"><em>joyous</em> · sassy · <em>future</em> ·&nbsp;</span></div></div>
+      <div class="meta"><span class="code">C</span><h3>Giant moving ribbons</h3><p>Huge text ribbons slide across the screen. Bold, fashion-campaign energy.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+  </div>
+  <div class="notebox"><label for="note-intro">Notes on the opening text</label><textarea class="note" id="note-intro" data-sec="intro" placeholder="Anything to change?"></textarea></div>
+</section>
+
+<!-- 4 CURSOR -->
+<section class="sec" data-sec="cursor" data-title="Custom cursor">
+  <div class="sec-head"><span class="num">5</span><h2>Her custom cursor</h2>
+  <p>Move your mouse into each card. This cursor would follow visitors around the whole site. Phones don't show it.</p></div>
+  <div class="opts">
+    <article class="opt" data-sec="cursor" data-opt="A">
+      <div class="demo cream" data-cursor="ring"><div class="cz"><div class="cz-title">dot + ring</div><div class="chips"><span class="chip" data-grow>hover me</span><span class="chip" data-grow>and me</span></div></div></div>
+      <div class="meta"><span class="code">A</span><h3>Orange dot + ring</h3><p>A small dot with a ring that trails behind and grows over anything clickable. Clean and chic.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="cursor" data-opt="B">
+      <div class="demo cream" data-cursor="label" data-label="hi! ✿"><div class="cz"><div class="cz-title">talking cursor</div><div class="chips"><span class="chip" data-label="view work →">a project</span><span class="chip" data-label="say hi ✉">contact</span></div></div></div>
+      <div class="meta"><span class="code">B</span><h3>Cursor that talks</h3><p>The cursor is a little speech pill that changes its words: "hi!", "view work", "say hi". Sassy and personal.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="cursor" data-opt="C">
+      <div class="demo cream" data-cursor="sparkle"><div class="cz"><div class="cz-title">sparkle trail</div><p style="margin:0;color:var(--muted)">wiggle your mouse around</p></div></div>
+      <div class="meta"><span class="code">C</span><h3>Sparkle trail</h3><p>Little orange sparkles follow the mouse and fade. Joyful, maybe used only in the opening.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+  </div>
+  <div class="notebox"><label for="note-cursor">Notes on the cursor</label><textarea class="note" id="note-cursor" data-sec="cursor" placeholder="Anything to change?"></textarea></div>
+</section>
+
+<!-- 5 PHOTO -->
+<section class="sec" data-sec="photo" data-title="About-me photo">
+  <div class="sec-head"><span class="num">6</span><h2>Her photo in "about me"</h2>
+  <p>Her cut-out photo from the PDF, brought to life three ways. Hover over each.</p></div>
+  <div class="opts">
+    <article class="opt" data-sec="photo" data-opt="A">
+      <div class="demo cream"><div class="tiltc" id="tiltc"><span class="tag">about<br>me.</span><img src="img/photo_cut.png" alt="Bhavi Doshi"><div class="glare"></div></div></div>
+      <div class="meta"><span class="code">A</span><h3>3D tilt card</h3><p>Her photo sits on a card that tilts toward your mouse with a light glare. She pops out in front of the card.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="photo" data-opt="B">
+      <div class="demo"><div class="spot" id="spot"><img src="img/photo_cut.png" alt=""><img class="top" src="img/photo_cut.png" alt="Bhavi Doshi"><span class="word">the girl behind it</span></div></div>
+      <div class="meta"><span class="code">B</span><h3>Orange spotlight</h3><p>A circle of orange follows your mouse and paints her photo as it moves. Feels like discovering her.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="photo" data-opt="C">
+      <div class="demo"><div class="stk go" id="stk"><img src="img/photo_cut.png" alt="Bhavi Doshi"><svg viewBox="0 0 100 100"><path style="--i:0" d="M20 50 L45 5"/><path style="--i:1" d="M45 60 L90 15"/><path style="--i:2" d="M55 80 L98 62"/><path style="--i:3" d="M60 100 L92 104"/></svg></div><button class="replay" data-replay="stk">replay</button></div>
+      <div class="meta"><span class="code">C</span><h3>Sticker pop</h3><p>She pops in like a sticker with a white outline, and her orange doodle lines draw themselves (the same lines from her PDF).</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+  </div>
+  <div class="notebox"><label for="note-photo">Notes on the photo</label><textarea class="note" id="note-photo" data-sec="photo" placeholder="Anything to change? Do we need a new photoshoot?"></textarea></div>
+</section>
+
+<!-- 6 REVEALS -->
+<section class="sec" data-sec="reveal" data-title="Text while scrolling">
+  <div class="sec-head"><span class="num">7</span><h2>Text that reacts to scrolling</h2>
+  <p>Scroll the page slowly past these cards. This is how her story would unfold as visitors scroll.</p></div>
+  <div class="opts">
+    <article class="opt" data-sec="reveal" data-opt="A">
+      <div class="demo cream"><p class="words" id="words">Hi, I'm Bhavi Doshi. My name means *the future*, and I like to think I design like it too. Brands, books, screens or stories, I make visuals that make people say *'wow.'*</p></div>
+      <div class="meta"><span class="code">A</span><h3>Words light up</h3><p>Her bio lights up word by word as you scroll, with key words turning orange. Uses her real "about me" text.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="reveal" data-opt="B">
+      <div class="demo cream"><div class="lines" id="lines"><span class="ln"><span>designer by degree.</span></span><span class="ln"><span>boss by nature.</span></span><span class="ln"><span>future by name.</span></span></div><button class="replay" data-replay="lines">replay</button></div>
+      <div class="meta"><span class="code">B</span><h3>Lines slide up</h3><p>Each line rises from behind an invisible edge, one after another. Editorial and elegant.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="reveal" data-opt="C">
+      <div class="demo"><div class="sweep" id="sweep"><div>joyous · joyous · joyous · joyous</div><div>sassy · sassy · sassy · sassy · sassy</div><div>unstoppable · unstoppable · unstoppable</div></div></div>
+      <div class="meta"><span class="code">C</span><h3>Personality words sweep</h3><p>Three huge words describing her slide sideways in opposite directions as you scroll.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+  </div>
+  <div class="notebox"><label for="note-reveal">Notes on scroll text</label><textarea class="note" id="note-reveal" data-sec="reveal" placeholder="Which 3 words describe her best?"></textarea></div>
+</section>
+
+<!-- 7 WORK -->
+<section class="sec" data-sec="work" data-title="Work showcase">
+  <div class="sec-head"><span class="num">8</span><h2>Showing her work</h2>
+  <p>Her six projects from the PDF. How should visitors browse them?</p></div>
+  <div class="opts">
+    <article class="opt" data-sec="work" data-opt="A">
+      <div class="demo cream" id="hlDemo"><ul class="hl">
+        <li data-img="justbee"><b>JustBee</b><small>visual identity</small></li>
+        <li data-img="jassi"><b>Jassi De Parathe</b><small>menu &amp; editorial</small></li>
+        <li data-img="tracku"><b>Track-U</b><small>app design</small></li>
+        <li data-img="toledo"><b>Toledo Golf</b><small>apparel graphics</small></li>
+        <li data-img="chao"><b>Chao</b><small>packaging</small></li>
+        <li data-img="faces"><b>Faces in Focus</b><small>illustration</small></li>
+      </ul><img class="hl-prev" id="hlPrev" alt=""></div>
+      <div class="meta"><span class="code">A</span><h3>List with floating preview</h3><p>A clean list of project names. Hover one and its image floats next to your cursor. Very chic, very agency.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="work" data-opt="B">
+      <div class="demo"><div class="stack" tabindex="0" aria-label="Stacked project cards, scroll inside">
+        <div class="card" style="top:14px"><img src="img/justbee.jpg" alt="JustBee identity"><b>JustBee · identity</b></div>
+        <div class="card" style="top:26px"><img src="img/chao.jpg" alt="Chao packaging"><b>Chao · packaging</b></div>
+        <div class="card" style="top:38px"><img src="img/toledo.jpg" alt="Toledo Golf apparel"><b>Toledo Golf · apparel</b></div>
+        <div class="card" style="top:50px"><img src="img/tracku.jpg" alt="Track-U app"><b>Track-U · app</b></div>
+        <div class="card" style="top:62px"><img src="img/jassi.jpg" alt="Jassi De Parathe menu"><b>Jassi De Parathe · menu</b></div>
+      </div><span class="hint" style="color:var(--ink)">scroll inside ↓</span></div>
+      <div class="meta"><span class="code">B</span><h3>Cards stack up</h3><p>Projects pile on top of each other like a deck as you scroll. Each one gets its moment.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="work" data-opt="C">
+      <div class="demo cream"><div class="gal" id="gal">
+        <figure><div><img src="img/justbee.jpg" alt="JustBee"></div><figcaption><b>JustBee</b>identity</figcaption></figure>
+        <figure><div><img src="img/chao.jpg" alt="Chao"></div><figcaption><b>Chao</b>packaging</figcaption></figure>
+        <figure><div><img src="img/toledo.jpg" alt="Toledo Golf"></div><figcaption><b>Toledo Golf</b>apparel</figcaption></figure>
+        <figure><div><img src="img/faces.jpg" alt="Faces in Focus"></div><figcaption><b>Faces in Focus</b>illustration</figcaption></figure>
+        <figure><div><img src="img/jassi.jpg" alt="Jassi De Parathe"></div><figcaption><b>Jassi De Parathe</b>menu</figcaption></figure>
+      </div><span class="hint">drag sideways →</span></div>
+      <div class="meta"><span class="code">C</span><h3>Swipe gallery</h3><p>A sideways gallery you drag or swipe, like flipping through her portfolio book. Feels natural on phones.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+  </div>
+  <div class="notebox"><label for="note-work">Notes on the work section</label><textarea class="note" id="note-work" data-sec="work" placeholder="Any projects to add or drop? The Park Hyderabad, Kosole, Raha work?"></textarea></div>
+</section>
+
+<!-- 8 DOODLES -->
+<section class="sec" data-sec="doodle" data-title="Doodle details">
+  <div class="sec-head"><span class="num">9</span><h2>Her doodles, animated</h2>
+  <p>Her PDF is full of orange line drawings. We can bring that hand-drawn charm onto the site.</p></div>
+  <div class="opts">
+    <article class="opt" data-sec="doodle" data-opt="A">
+      <div class="demo cream"><div class="draw"><svg id="drawSvg" viewBox="0 0 320 240" aria-label="Line drawing of a honeycomb and a bee"></svg></div><button class="replay" data-replay="draw">replay</button></div>
+      <div class="meta"><span class="code">A</span><h3>Drawings draw themselves</h3><p>Line art sketches itself as you scroll in. Each project gets its own (honeycomb for JustBee, a whisk for Chao).</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="doodle" data-opt="B">
+      <div class="demo cream"><div class="dood" id="dood"><div class="t">move around</div></div></div>
+      <div class="meta"><span class="code">B</span><h3>Floating doodles</h3><p>Small doodles float at different depths and drift with your mouse, like layers of paper.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="doodle" data-opt="C">
+      <div class="demo orange"><div class="dood wob" id="wob"><div class="t" style="color:var(--cream)">hover one</div></div></div>
+      <div class="meta"><span class="code">C</span><h3>Wobbly stickers</h3><p>Doodles that wiggle all the time and bounce when you touch them. The most playful option.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+  </div>
+  <div class="notebox"><label for="note-doodle">Notes on doodles</label><textarea class="note" id="note-doodle" data-sec="doodle" placeholder="Anything to change?"></textarea></div>
+</section>
+
+<!-- 9 BRANDS -->
+<section class="sec" data-sec="brands" data-title="Brands wall">
+  <div class="sec-head"><span class="num">10</span><h2>Brands she's worked with</h2>
+  <p>Studio clients and portfolio projects together. Logos would replace these names on the real site.</p></div>
+  <div class="opts">
+    <article class="opt" data-sec="brands" data-opt="A">
+      <div class="demo"><div class="bm">
+        <div class="mq"><span>The Park Hyderabad<i>✶</i> <em>Kosole</em><i>✶</i> Raha Patisserie<i>✶</i> </span><span>The Park Hyderabad<i>✶</i> <em>Kosole</em><i>✶</i> Raha Patisserie<i>✶</i> </span></div>
+        <div class="mq r"><span><em>Toledo Golf</em><i>✶</i> Chao<i>✶</i> <em>JustBee</em><i>✶</i> Jassi De Parathe<i>✶</i> </span><span><em>Toledo Golf</em><i>✶</i> Chao<i>✶</i> <em>JustBee</em><i>✶</i> Jassi De Parathe<i>✶</i> </span></div>
+      </div></div>
+      <div class="meta"><span class="code">A</span><h3>Endless ribbon</h3><p>Two rows of brand names glide past in opposite directions. Classic luxury-agency look.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="brands" data-opt="B">
+      <div class="demo"><div class="ring"><div class="rot" id="ringRot"></div></div><span class="hint">hover to pause</span></div>
+      <div class="meta"><span class="code">B</span><h3>Spinning 3D ring</h3><p>Brand names orbit in a 3D ring. Hover to pause and read.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="brands" data-opt="C">
+      <div class="demo cream"><div class="flips" id="flips"></div></div>
+      <div class="meta"><span class="code">C</span><h3>Flip tiles</h3><p>A grid of brand tiles that flip over on hover to show what she did for each.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+  </div>
+  <div class="notebox"><label for="note-brands">Notes on brands</label><textarea class="note" id="note-brands" data-sec="brands" placeholder="Which brands can we show? Any to add?"></textarea></div>
+</section>
+
+<!-- 10 NUMBERS -->
+<section class="sec" data-sec="numbers" data-title="Numbers">
+  <div class="sec-head"><span class="num">11</span><h2>Her numbers</h2>
+  <p>Figures from her studio site and PDF (to confirm with her). How should they appear?</p></div>
+  <div class="opts">
+    <article class="opt" data-sec="numbers" data-opt="A">
+      <div class="demo cream"><div class="stats" id="countA">
+        <div class="stat"><span class="n" data-to="33" data-suf="+">0</span><small>projects delivered</small></div>
+        <div class="stat"><span class="n" data-to="13" data-suf="+">0</span><small>happy clients</small></div>
+        <div class="stat"><span class="n" data-to="5">0</span><small>studios &amp; brands worked at</small></div>
+        <div class="stat"><span class="n" data-to="14">0</span><small>skills &amp; tools</small></div>
+      </div><button class="replay" data-replay="countA">replay</button></div>
+      <div class="meta"><span class="code">A</span><h3>Count up</h3><p>Numbers race up from zero when they come into view. Bold and energetic.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="numbers" data-opt="B">
+      <div class="demo dark"><div class="stats" id="odoB">
+        <div class="stat"><span class="n" data-odo="33" data-suf="+"></span><small>projects delivered</small></div>
+        <div class="stat"><span class="n" data-odo="13" data-suf="+"></span><small>happy clients</small></div>
+        <div class="stat"><span class="n" data-odo="5"></span><small>studios &amp; brands worked at</small></div>
+        <div class="stat"><span class="n" data-odo="14"></span><small>skills &amp; tools</small></div>
+      </div><button class="replay" data-replay="odoB">replay</button></div>
+      <div class="meta"><span class="code">B</span><h3>Rolling digits</h3><p>Digits roll into place like an old hotel-lobby counter, in gold serif. Elegant and bougie.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+  </div>
+  <div class="notebox"><label for="note-numbers">Notes on numbers</label><textarea class="note" id="note-numbers" data-sec="numbers" placeholder="Correct numbers? Others to show?"></textarea></div>
+</section>
+
+<!-- 11 LOADER -->
+<section class="sec" data-sec="loader" data-title="Loading screen">
+  <div class="sec-head"><span class="num">12</span><h2>Loading screen</h2>
+  <p>The 3D needs a second or two to load. This is what visitors see first. Press replay to watch again.</p></div>
+  <div class="opts">
+    <article class="opt" data-sec="loader" data-opt="A">
+      <div class="demo"><div class="ld" id="ldA"><div class="ld-under">hi, i'm <em>&nbsp;bhavi.</em></div><div class="ld-count"><div class="pct">0</div><div class="lbl">LOADING THE FUTURE…</div><div class="barl"></div></div></div><button class="replay" data-replay="ldA">replay</button></div>
+      <div class="meta"><span class="code">A</span><h3>"Loading the future" counter</h3><p>A big gold counter runs to 100, then the curtain lifts.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="loader" data-opt="B">
+      <div class="demo"><div class="ld" id="ldB"><div class="ld-under">hi, i'm <em>&nbsp;bhavi.</em></div><div class="ld-stripes"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ld-deva">कलापेटी</div></div><button class="replay" data-replay="ldB">replay</button></div>
+      <div class="meta"><span class="code">B</span><h3>कलापेटी stripe wipe</h3><p>Her gold Devanagari title from the PDF cover, then orange stripes peel away one by one.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="loader" data-opt="C">
+      <div class="demo"><div class="ld" id="ldC"><div class="ld-under">hi, i'm <em>&nbsp;bhavi.</em></div><div class="ld-peek"><span class="hi">hold on, getting ready…</span><img src="img/avatar.png" alt=""></div></div><button class="replay" data-replay="ldC">replay</button></div>
+      <div class="meta"><span class="code">C</span><h3>Avatar peek-a-boo</h3><p>Her drawn avatar peeks up and says something cheeky, then the screen closes into a circle.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+  </div>
+  <div class="notebox"><label for="note-loader">Notes on loading</label><textarea class="note" id="note-loader" data-sec="loader" placeholder="Anything to change?"></textarea></div>
+</section>
+
+<!-- 12 BUTTONS -->
+<section class="sec" data-sec="buttons" data-title="Buttons and links">
+  <div class="sec-head"><span class="num">13</span><h2>Buttons &amp; links</h2>
+  <p>Small details that make the site feel expensive. Hover over each.</p></div>
+  <div class="opts">
+    <article class="opt" data-sec="buttons" data-opt="A">
+      <div class="demo cream"><div class="btnstage" id="magStage"><button class="mag" id="mag" type="button"><span>let's talk ✉</span></button></div></div>
+      <div class="meta"><span class="code">A</span><h3>Magnetic button</h3><p>The button leans toward your cursor as if it's pulled by a magnet.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="buttons" data-opt="B">
+      <div class="demo cream"><div class="btnstage"><button class="jel" type="button">see my work</button></div></div>
+      <div class="meta"><span class="code">B</span><h3>Jelly button</h3><p>Squishes and wobbles like jelly on hover. Fun and bubbly.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+    <article class="opt" data-sec="buttons" data-opt="C">
+      <div class="demo cream"><div class="btnstage"><button class="ul" type="button">enter bhavii studio <span class="arr">↗</span></button></div></div>
+      <div class="meta"><span class="code">C</span><h3>Underline + arrow</h3><p>An orange underline sweeps in and the arrow nudges up. Quiet and classy.</p><button class="pick" aria-pressed="false">Pick</button></div>
+    </article>
+  </div>
+  <div class="notebox"><label for="note-buttons">Notes on buttons</label><textarea class="note" id="note-buttons" data-sec="buttons" placeholder="Anything to change?"></textarea></div>
+</section>
+
+<section class="sec" data-sec="overall" data-title="Overall notes" style="border-bottom:0">
+  <div class="sec-head"><span class="num">✶</span><h2>Anything else?</h2>
+  <p>Websites she loves, things to avoid, or ideas we haven't shown.</p></div>
+  <div class="notebox"><label for="note-overall">Overall notes</label><textarea class="note" id="note-overall" data-sec="overall" placeholder="e.g. she loves the vibe of …"></textarea></div>
+</section>
+
+<p class="foot">Project images, photo and avatar come from Bhavi's PDF portfolio. Demos are quick previews made for choosing. The final site will be built properly in 3D (React Three Fiber) with smoother motion.</p>
+</div>
+
+<div class="bar"><span id="count">0 picks</span><button id="copyBtn" type="button">Copy my picks</button></div>
+<div id="cur"></div><div id="ring"></div><div id="curLabel"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE=matchMedia('(pointer:fine)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+
+/* ============ PICKS STATE ============ */
+const TITLES={}; $$('section.sec').forEach(s=>TITLES[s.dataset.sec]=s.dataset.title);
+const OPTNAMES={}; $$('.opt').forEach(o=>OPTNAMES[o.dataset.sec+'/'+o.dataset.opt]=$('h3',o).textContent);
+const LS='bhavi-picks-v1';
+let picks={};
+try{picks=JSON.parse(localStorage.getItem(LS))||{}}catch(e){picks={}}
+const ensure=sec=>picks[sec]||(picks[sec]={selected:[],note:''});
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(picks))}catch(e){}}
+function setState(t){$('#saveState').textContent=t}
+function render(){
+  $$('.opt').forEach(o=>{const p=picks[o.dataset.sec];const on=!!p&&p.selected.includes(o.dataset.opt);o.classList.toggle('picked',on);const b=$('.pick',o);b.setAttribute('aria-pressed',String(on));b.textContent=on?'Picked ✓':'Pick';});
+  $$('textarea.note').forEach(t=>{if(document.activeElement!==t)t.value=(picks[t.dataset.sec]||{}).note||''});
+  const n=Object.values(picks).reduce((a,p)=>a+((p&&p.selected)||[]).length,0);
+  $('#count').textContent=n===1?'1 pick':n+' picks';
+}
+let db=null; const timers={}, chains={}, dirty={};
+function push(sec,delay){
+  saveLocal(); if(!db) return; dirty[sec]=true;
+  clearTimeout(timers[sec]);
+  timers[sec]=setTimeout(()=>{
+    const body={selected:picks[sec].selected.slice(),note:picks[sec].note||'',section:TITLES[sec]||sec,updatedAt:Date.now()};
+    chains[sec]=(chains[sec]||Promise.resolve()).then(()=>db.doc('picks/'+sec).set(body)).then(()=>{dirty[sec]=false;setState('Saved. Claude can read these picks.')}).catch(()=>{dirty[sec]=false;setState('Saved on this device only (shared save unavailable)')});
+  },delay);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.pick'); if(!b) return;
+  const o=b.closest('.opt'), sec=o.dataset.sec, id=o.dataset.opt, p=ensure(sec);
+  p.selected=p.selected.includes(id)?p.selected.filter(x=>x!==id):[...p.selected,id].sort();
+  render(); push(sec,150);
+});
+$$('textarea.note').forEach(t=>t.addEventListener('input',()=>{ensure(t.dataset.sec).note=t.value;push(t.dataset.sec,900)}));
+render();
+(async()=>{
+  if(!window.claude||!claude.use) return;
+  try{db=await claude.use('db')}catch(e){db=null}
+  if(!db){setState('Picks save on this device');return}
+  setState('Connecting shared picks…');
+  const slow=setTimeout(()=>setState('Shared picks not reachable yet. Saving on this device.'),10000);
+  let first=true;
+  db.collection('picks').onSnapshot(snap=>{
+    clearTimeout(slow);
+    const remote={}; snap.docs.forEach(d=>{const v=d.data()||{};remote[d.id]={selected:Array.isArray(v.selected)?v.selected:[],note:typeof v.note==='string'?v.note:''}});
+    if(first){first=false;Object.keys(picks).forEach(k=>{if(!remote[k]&&((picks[k].selected||[]).length||picks[k].note))push(k,50)})}
+    Object.keys(remote).forEach(k=>{if(!dirty[k])picks[k]=remote[k]});
+    saveLocal(); render(); setState('Shared picks on. Claude can read these.');
+  },()=>{clearTimeout(slow);setState('Saving on this device only')});
+})();
+$('#copyBtn').addEventListener('click',()=>{
+  const lines=['Bhavi portfolio picks:'];
+  $$('section.sec').forEach(s=>{const k=s.dataset.sec,p=picks[k];if(!p)return;const sel=(p.selected||[]).map(id=>id+' ('+(OPTNAMES[k+'/'+id]||'')+')');if(!sel.length&&!p.note)return;lines.push('• '+TITLES[k]+': '+(sel.join(', ')||'none')+(p.note?' | note: '+p.note:''))});
+  if(lines.length===1)lines.push('(nothing picked yet)');
+  const text=lines.join('\n');
+  const toast=m=>{const d=document.createElement('div');d.className='copied';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)};
+  const fallback=()=>{let ta=$('#copyArea');if(!ta){ta=document.createElement('textarea');ta.id='copyArea';ta.setAttribute('aria-label','Your picks');document.body.appendChild(ta);ta.addEventListener('blur',()=>ta.remove())}ta.value=text;ta.focus();ta.select();toast('Select all and copy')};
+  try{navigator.clipboard.writeText(text).then(()=>toast('Copied. Paste it to us.'),fallback)}catch(e){fallback()}
+});
+
+/* ============ VISIBILITY HELPERS ============ */
+function onView(el,fn,opts){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){fn();if(!opts||!opts.repeat)io.unobserve(el)}}),{threshold:.4});io.observe(el)}
+function restart(el,cls='go'){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+
+/* ============ 3D (three.js r128) ============ */
+function matcap(stops){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(96,86,6,128,128,128);stops.forEach(([o,col])=>gr.addColorStop(o,col));g.fillStyle=gr;g.fillRect(0,0,256,256);
+  const s=g.createRadialGradient(88,76,0,88,76,34);s.addColorStop(0,'rgba(255,255,255,.95)');s.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=s;g.fillRect(0,0,256,256);
+  const rim=g.createRadialGradient(128,128,96,128,128,128);rim.addColorStop(0,'rgba(255,236,190,0)');rim.addColorStop(.92,'rgba(255,226,160,.45)');rim.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rim;g.fillRect(0,0,256,256);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+const LIQUID=[[0,'#FFF7DC'],[.22,'#F4D28C'],[.42,'#6E4512'],[.56,'#EDBE6C'],[.78,'#8C5B1D'],[1,'#1E1103']];
+const GOLD=[[0,'#FFF4CF'],[.35,'#F0CD85'],[.7,'#B9802F'],[1,'#3A2408']];
+const ORANGE=[[0,'#FFE3BF'],[.35,'#F7983A'],[.72,'#C85A00'],[1,'#3D1700']];
+const INNER=[[0,'#FFD9A8'],[.5,'#C8681A'],[1,'#4A1E00']];
+const scenes=[];
+const io3d=new IntersectionObserver(es=>es.forEach(e=>{const s=scenes.find(x=>x.canvas===e.target);if(!s)return;s.visible=e.isIntersecting;if(s.visible&&RM){s.update(1.2);s.renderer.render(s.scene,s.camera)}}));
+function makeScene(canvas,setup){
+  let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true})}catch(e){canvas.insertAdjacentHTML('afterend','<div class="center" style="color:#bfae8d">3D preview needs WebGL</div>');return}
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputEncoding=THREE.sRGBEncoding;
+  const S={canvas,renderer,scene:new THREE.Scene(),camera:new THREE.PerspectiveCamera(35,1,.1,50),visible:false,pointer:{x:0,y:0,tx:0,ty:0,in:false}};
+  const fit=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);S.camera.aspect=w/h;S.camera.updateProjectionMatrix();if(RM&&S.update){S.update(1.2);renderer.render(S.scene,S.camera)}};
+  canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();S.pointer.tx=(e.clientX-r.left)/r.width*2-1;S.pointer.ty=-((e.clientY-r.top)/r.height*2-1);S.pointer.in=true});
+  canvas.addEventListener('pointerleave',()=>{S.pointer.tx=0;S.pointer.ty=0;S.pointer.in=false});
+  S.update=setup(S);scenes.push(S);new ResizeObserver(fit).observe(canvas);fit();io3d.observe(canvas);return S}
+const t0=performance.now();
+function loop(now){const t=(now-t0)/1000;for(const s of scenes){if(!s.visible||RM)continue;s.pointer.x+=(s.pointer.tx-s.pointer.x)*.08;s.pointer.y+=(s.pointer.ty-s.pointer.y)*.08;s.update(t);s.renderer.render(s.scene,s.camera)}requestAnimationFrame(loop)}
+
+const SETUPS={
+  blob(S){
+    S.camera.position.set(0,0,4.8);
+    const geo=new THREE.SphereGeometry(1,128,96),pos=geo.attributes.position,base=Float32Array.from(pos.array);
+    const map=new Map();for(let i=0;i<pos.count;i++){const k=base[i*3].toFixed(3)+','+base[i*3+1].toFixed(3)+','+base[i*3+2].toFixed(3);if(!map.has(k))map.set(k,[]);map.get(k).push(i)}
+    const dups=[...map.values()].filter(g=>g.length>1);
+    const mesh=new THREE.Mesh(geo,new THREE.MeshMatcapMaterial({matcap:matcap(LIQUID)}));S.scene.add(mesh);
+    const dir=new THREE.Vector3(),q=new THREE.Quaternion();let hover=0;
+    return t=>{const p=S.pointer;hover+=((p.in?1:0)-hover)*.06;
+      mesh.rotation.y=t*.18+p.x*.5;mesh.rotation.x=-p.y*.35;mesh.updateMatrixWorld();
+      dir.set(p.x*1.4,p.y*1.4,1).normalize().applyQuaternion(q.copy(mesh.quaternion).invert());
+      const a=pos.array;
+      for(let i=0;i<pos.count;i++){const x=base[i*3],y=base[i*3+1],z=base[i*3+2];
+        const n=Math.sin(x*2.1+t*1.1)*Math.sin(y*2.4+t*.9)*Math.sin(z*1.9+t*1.3)*.6+Math.sin(x*4.2-t*1.7+y*3.1)*.12+Math.sin(z*3.6+t*1.2)*.08;
+        const d=Math.max(0,x*dir.x+y*dir.y+z*dir.z);const r=1.12+n*.2+d*d*d*d*.35*hover;
+        a[i*3]=x*r;a[i*3+1]=y*r;a[i*3+2]=z*r}
+      pos.needsUpdate=true;geo.computeVertexNormals();const nr=geo.attributes.normal.array;
+      for(const g of dups){let sx=0,sy=0,sz=0;for(const i of g){sx+=nr[i*3];sy+=nr[i*3+1];sz+=nr[i*3+2]}const l=Math.hypot(sx,sy,sz)||1;for(const i of g){nr[i*3]=sx/l;nr[i*3+1]=sy/l;nr[i*3+2]=sz/l}}
+      mesh.position.y=Math.sin(t*1.1)*.05}},
+  box(S){
+    S.camera.position.set(0,2.6,5.6);S.camera.lookAt(0,.75,0);
+    const outer=new THREE.MeshMatcapMaterial({matcap:matcap(ORANGE)}),inner=new THREE.MeshMatcapMaterial({matcap:matcap(INNER)});
+    const g=new THREE.Group();S.scene.add(g);const W=2,D=1.4,H=.8,T=.07;
+    const add=(w,h,d,x,y,z,m,parent=g)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);parent.add(b);return b};
+    add(W,T,D,0,0,0,inner);add(W,H,T,0,H/2,D/2,outer);add(W,H,T,0,H/2,-D/2,outer);add(T,H,D,W/2,H/2,0,outer);add(T,H,D,-W/2,H/2,0,outer);
+    const pivot=new THREE.Group();pivot.position.set(0,H,-D/2);g.add(pivot);
+    add(W+.1,T*1.4,D+.1,0,0,D/2,outer,pivot);
+    const lc=document.createElement('canvas');lc.width=512;lc.height=256;const lt=new THREE.CanvasTexture(lc);lt.encoding=THREE.sRGBEncoding;
+    const drawLabel=()=>{const x=lc.getContext('2d');x.clearRect(0,0,512,256);x.fillStyle='#FFE7B0';x.textAlign='center';x.textBaseline='middle';x.font='110px "Tiro Devanagari Hindi", serif';x.fillText('कलापेटी',256,140);lt.needsUpdate=true};
+    drawLabel();if(document.fonts)document.fonts.load('110px "Tiro Devanagari Hindi"','कलापेटी').then(drawLabel).catch(()=>{});
+    const label=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.85),new THREE.MeshBasicMaterial({map:lt,transparent:true}));label.rotation.x=-Math.PI/2;label.position.set(0,T*.71+.002,D/2);pivot.add(label);
+    const loader=new THREE.TextureLoader();
+    const cards=['justbee','chao','tracku','toledo','jassi'].map(n=>{const tex=loader.load('img/'+n+'.jpg');tex.encoding=THREE.sRGBEncoding;const m=new THREE.Mesh(new THREE.PlaneGeometry(.96,.68),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));g.add(m);return m});
+    let open=0,target=0;
+    S.canvas.addEventListener('click',()=>{target=target?0:1});
+    onView(S.canvas,()=>setTimeout(()=>{target=1},700));
+    return t=>{open+=(target-open)*.06;pivot.rotation.x=-open*1.95;
+      cards.forEach((c,i)=>{const k=clamp(open*1.5-i*.1),ang=(i-2)*.42;
+        c.position.set(Math.sin(ang)*1.7*k,.32+k*(1.3+Math.cos(ang)*.4)+Math.sin(t*1.6+i)*.04*k,-.1+i*.03*k-(1-k)*i*.04);
+        c.rotation.set(-.12*k,0,-ang*.55*k)});
+      g.rotation.y=Math.sin(t*.35)*.22+S.pointer.x*.35;g.rotation.x=S.pointer.y*.08}},
+  gem(S){
+    S.camera.position.set(0,0,4.6);
+    const gem=new THREE.Mesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshMatcapMaterial({matcap:matcap(GOLD),flatShading:true}));S.scene.add(gem);
+    const wire=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.5,0)),new THREE.LineBasicMaterial({color:0xF0CD85,transparent:true,opacity:.5}));S.scene.add(wire);
+    const tv=new THREE.Vector3();
+    return t=>{gem.rotation.y=t*.4+S.pointer.x*.9;gem.rotation.x=t*.15-S.pointer.y*.7;wire.rotation.y=-t*.2;wire.rotation.z=t*.1;gem.position.y=Math.sin(t*1.2)*.06;const s=S.pointer.in?1.1:1;gem.scale.lerp(tv.set(s,s,s),.1)}}
+};
+if(window.THREE){$$('canvas.gl').forEach(c=>makeScene(c,SETUPS[c.dataset.scene]));requestAnimationFrame(loop)}
+else $$('canvas.gl').forEach(c=>c.insertAdjacentHTML('afterend','<div class="center" style="color:#bfae8d">3D library did not load. Refresh to try again.</div>'));
+
+/* avatar 2.5D */
+(()=>{const st=$('#avStage');if(!st)return;const w=$('.av-wrap',st),sun=$('.av-sun',st);
+  st.addEventListener('pointermove',e=>{const r=st.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    w.style.transform=`rotateY(${x*28}deg) rotateX(${-y*14}deg) translateX(${x*20}px)`;sun.style.transform=`translate(${-x*30}px,${-y*20}px)`});
+  st.addEventListener('pointerleave',()=>{w.style.transform='';sun.style.transform=''});
+  onView(st,()=>{st.classList.add('say');setTimeout(()=>st.classList.remove('say'),2200)});})();
+
+/* ============ INTRO TEXT ============ */
+(()=>{const el=$('#rise');const txt=el.textContent;el.innerHTML=[...txt].map((c,i)=>`<span style="--i:${i}">${c===' '?'&nbsp;':c}</span>`).join('');
+  onView(el,()=>restart(el));})();
+(()=>{const el=$('#scr'),words=['bhavi','the future','bhavi doshi','the future'],G='abcdefghijklmnopqrstuvwxyz#%&*+=<>/';let wi=0;
+  function to(word){const from=el.textContent,len=Math.max(from.length,word.length);let f=0;const total=22;
+    const iv=setInterval(()=>{f++;let out='';for(let i=0;i<len;i++){const done=f/total>i/len;out+=done?(word[i]||''):(word[i]===' '?' ':G[Math.random()*G.length|0])}el.textContent=out;if(f>=total){clearInterval(iv);el.textContent=word}},45)}
+  if(!RM)setInterval(()=>{wi=(wi+1)%words.length;to(words[wi])},2600);})();
+
+/* ============ CURSORS ============ */
+(()=>{if(!FINE)return;const cur=$('#cur'),ring=$('#ring'),lab=$('#curLabel');let mx=-99,my=-99,rx=-99,ry=-99,mode=null,lastSpark=0;
+  const pool=[];for(let i=0;i<24;i++){const s=document.createElement('span');s.className='spark';s.textContent='✦';s.style.opacity=0;document.body.appendChild(s);pool.push({el:s,life:0,x:0,y:0,vx:0,vy:0})}let pi=0;
+  document.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;const z=e.target.closest&&e.target.closest('[data-cursor]');mode=z?z.dataset.cursor:null;
+    cur.style.opacity=(mode==='ring'||mode==='sparkle')?1:0;ring.style.opacity=mode==='ring'?1:0;lab.style.opacity=mode==='label'?1:0;
+    if(mode==='ring')ring.classList.toggle('big',!!e.target.closest('[data-grow]'));
+    if(mode==='label'){const l=e.target.closest('[data-label]');lab.textContent=l?l.dataset.label:''}
+    if(mode==='sparkle'&&!RM&&performance.now()-lastSpark>28){lastSpark=performance.now();const p=pool[pi++%pool.length];p.x=mx;p.y=my;p.vx=(Math.random()-.5)*1.6;p.vy=Math.random()*1.2+.3;p.life=1;p.el.style.fontSize=(10+Math.random()*12)+'px'}});
+  document.addEventListener('pointerleave',()=>{mode=null;cur.style.opacity=ring.style.opacity=lab.style.opacity=0});
+  (function tick(){rx+=(mx-rx)*.16;ry+=(my-ry)*.16;cur.style.transform=`translate(${mx}px,${my}px)`;ring.style.transform=`translate(${rx}px,${ry}px)`;lab.style.transform=`translate(${rx}px,${ry}px)`;
+    for(const p of pool){if(p.life<=0)continue;p.life-=.025;p.x+=p.vx;p.y+=p.vy;p.el.style.opacity=Math.max(0,p.life);p.el.style.transform=`translate(${p.x}px,${p.y}px) scale(${p.life})`}
+    requestAnimationFrame(tick)})();})();
+
+/* ============ PHOTO ============ */
+(()=>{const c=$('#tiltc');c.parentElement.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  c.style.transform=`perspective(700px) rotateY(${(x-.5)*18}deg) rotateX(${(.5-y)*14}deg)`;c.style.setProperty('--gx',x*100+'%');c.style.setProperty('--gy',y*100+'%')});
+  c.parentElement.addEventListener('pointerleave',()=>{c.style.transform=''});})();
+(()=>{const s=$('#spot');let hov=false,tx=.5,ty=.3,x=.5,y=.3,rr=70;
+  s.addEventListener('pointermove',e=>{const r=s.getBoundingClientRect();tx=(e.clientX-r.left)/r.width;ty=(e.clientY-r.top)/r.height;hov=true});
+  s.addEventListener('pointerleave',()=>hov=false);
+  (function tick(t){if(!hov&&!RM){tx=.5+Math.sin(t/900)*.25;ty=.35+Math.cos(t/1300)*.2}x+=(tx-x)*.12;y+=(ty-y)*.12;rr+=((hov?95:70)-rr)*.1;
+    s.style.setProperty('--x',x*100+'%');s.style.setProperty('--y',y*100+'%');s.style.setProperty('--r',rr+'px');requestAnimationFrame(tick)})(0);})();
+onView($('#stk'),()=>restart($('#stk')));
+
+/* ============ SCROLL REVEALS ============ */
+const scrollers=[];
+function progress(el){const r=el.getBoundingClientRect(),vh=innerHeight;return clamp((vh-r.top)/(vh+r.height))}
+(()=>{const p=$('#words');const html=p.textContent.split(/\s+/).map(w=>{const hl=/^\*.*|.*\*[.,]?$/.test(w);return `<span class="${hl?'hl':''}">${w.replace(/\*/g,'')}</span>`}).join(' ');
+  p.innerHTML=html;const spans=$$('span',p);
+  scrollers.push(()=>{const pr=progress(p);const n=Math.round(clamp((pr-.18)/.5)*spans.length);spans.forEach((s,i)=>s.classList.toggle('on',i<n||RM))});})();
+(()=>{const rows=$$('#sweep div');scrollers.push(()=>{const pr=progress($('#sweep'));rows.forEach((r,i)=>{const dirn=i%2?1:-1;r.style.transform=`translateX(${(dirn*(pr-.5)*60)-(i%2?40:10)}%)`})})})();
+onView($('#lines'),()=>restart($('#lines')));
+let ticking=false;function runScroll(){ticking=false;scrollers.forEach(f=>f())}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(runScroll)}},{passive:true});addEventListener('resize',runScroll);runScroll();
+
+/* ============ WORK ============ */
+(()=>{const d=$('#hlDemo'),img=$('#hlPrev');let x=0,y=0;
+  d.addEventListener('pointermove',e=>{const r=d.getBoundingClientRect();x=e.clientX-r.left;y=e.clientY-r.top;img.style.left=x+'px';img.style.top=y+'px'});
+  $$('li',d).forEach(li=>{li.addEventListener('pointerenter',()=>{img.src='img/'+li.dataset.img+'.jpg';img.classList.add('show')});li.addEventListener('pointerleave',()=>img.classList.remove('show'))});})();
+(()=>{const g=$('#gal');let down=false,sx=0,sl=0;
+  g.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;sx=e.clientX;sl=g.scrollLeft;g.classList.add('drag');g.setPointerCapture(e.pointerId)});
+  g.addEventListener('pointermove',e=>{if(!down)return;g.scrollLeft=sl-(e.clientX-sx)});
+  const up=()=>{down=false;g.classList.remove('drag')};g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);})();
+
+/* ============ DOODLES ============ */
+(()=>{const svg=$('#drawSvg'),NS='http://www.w3.org/2000/svg';const parts=[];
+  const hex=(cx,cy,r)=>{let d='';for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;d+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)}return d+'Z'};
+  const r=17,w=r*Math.sqrt(3);
+  [[0,0],[1,0],[2,0],[.5,1],[1.5,1],[2.5,1],[0,2],[1,2],[2,2],[1.5,3],[.5,3]].forEach(([c,row],i)=>parts.push({d:hex(70+c*w,60+row*r*1.5,r),delay:i*.07}));
+  parts.push({d:'M60 30 C 60 10, 140 10, 140 32',delay:.1});
+  parts.push({d:'M150 120 C 190 70, 230 170, 255 110 S 300 60, 290 40',delay:.8,dash:true});
+  parts.push({d:'M282 44 m -9 0 a 9 6 0 1 0 18 0 a 9 6 0 1 0 -18 0',delay:1.3});
+  parts.push({d:'M278 39 c -6 -12, 4 -14, 5 -3 M286 39 c 3 -12, 12 -8, 3 0',delay:1.45});
+  parts.push({d:'M30 210 C 80 190, 120 225, 170 205 S 260 190, 300 212',delay:.5});
+  const els=parts.map(p=>{const e=document.createElementNS(NS,'path');e.setAttribute('d',p.d);e.setAttribute('class','ln');svg.appendChild(e);return [e,p]});
+  function play(){els.forEach(([e,p])=>{const L=e.getTotalLength();e.style.transition='none';e.style.strokeDasharray=L;e.style.strokeDashoffset=RM?0:L;void e.getBoundingClientRect();
+    if(!RM){e.style.transition=`stroke-dashoffset ${Math.min(1.4,.4+L/300)}s ease ${p.delay}s`;e.style.strokeDashoffset=0}
+    if(p.dash)setTimeout(()=>{e.style.strokeDasharray='6 7'},RM?0:(p.delay+1.6)*1000)})}
+  svg.play=play;onView(svg,play);})();
+const DOODLES=[
+  '<svg width="54" viewBox="0 0 50 50"><path d="M25 2 L30 20 L48 25 L30 30 L25 48 L20 30 L2 25 L20 20 Z" fill="#E8730C"/></svg>',
+  '<svg width="80" viewBox="0 0 80 30"><path d="M3 15 C 13 0, 23 30, 33 15 S 53 0, 63 15 S 73 28, 77 15" fill="none" stroke="#1F1712" stroke-width="4" stroke-linecap="round"/></svg>',
+  '<svg width="56" viewBox="0 0 60 60"><g fill="#F7B267"><circle cx="30" cy="12" r="11"/><circle cx="48" cy="26" r="11"/><circle cx="41" cy="47" r="11"/><circle cx="19" cy="47" r="11"/><circle cx="12" cy="26" r="11"/></g><circle cx="30" cy="31" r="8" fill="#E8730C"/></svg>',
+  '<svg width="44" viewBox="0 0 40 40"><path d="M20 36 C 2 22, 4 6, 14 6 C 18 6, 20 10, 20 12 C 20 10, 22 6, 26 6 C 36 6, 38 22, 20 36Z" fill="none" stroke="#E8730C" stroke-width="3.5"/></svg>',
+  '<svg width="50" viewBox="0 0 50 50"><g stroke="#1F1712" stroke-width="4" stroke-linecap="round"><path d="M25 4 V14"/><path d="M25 36 V46"/><path d="M4 25 H14"/><path d="M36 25 H46"/><path d="M10 10 L17 17"/><path d="M33 33 L40 40"/><path d="M40 10 L33 17"/><path d="M17 33 L10 40"/></g></svg>',
+  '<svg width="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="none" stroke="#E8730C" stroke-width="3.5" stroke-dasharray="5 7"/></svg>'];
+(()=>{const box=$('#dood'),pos=[[8,10,.6],[66,8,1.4],[78,60,.9],[12,64,1.8],[40,74,1.1],[44,14,2.2]];
+  const els=DOODLES.map((s,i)=>{box.insertAdjacentHTML('beforeend',s);const e=box.lastElementChild;e.style.left=pos[i][0]+'%';e.style.top=pos[i][1]+'%';e.dataset.depth=pos[i][2];return e});
+  box.addEventListener('pointermove',ev=>{const r=box.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5;els.forEach(e=>{const d=+e.dataset.depth;e.style.transform=`translate(${x*d*-40}px,${y*d*-40}px) rotate(${x*d*20}deg)`})});
+  box.addEventListener('pointerleave',()=>els.forEach(e=>e.style.transform=''));
+  const wob=$('#wob'),wpos=[[10,12],[64,10],[76,58],[12,62],[42,72],[44,8]];
+  DOODLES.forEach((s,i)=>{wob.insertAdjacentHTML('beforeend',s.replace(/#1F1712/g,'#FFF7DC').replace(/#E8730C/g,'#FFF7DC'));const e=wob.lastElementChild;e.style.left=wpos[i][0]+'%';e.style.top=wpos[i][1]+'%'});})();
+
+/* ============ BRANDS ============ */
+const BRANDS=[['The Park Hyderabad','hospitality'],['Kosole','studio client'],['Raha Patisserie','patisserie'],['Toledo Golf','apparel graphics'],['Chao','packaging'],['JustBee','visual identity'],['Jassi De Parathe','menu design'],['Track-U','app design']];
+(()=>{const rot=$('#ringRot');BRANDS.forEach(([n],i)=>{const s=document.createElement('span');s.textContent=n;s.style.setProperty('--a',(i*360/BRANDS.length)+'deg');rot.appendChild(s)});
+  $('#flips').innerHTML=BRANDS.map(([n,w])=>`<div class="flip" tabindex="0"><div><b>${n}</b><span>${w}</span></div></div>`).join('');})();
+
+/* ============ NUMBERS ============ */
+function countUp(root){$$('[data-to]',root).forEach(el=>{const to=+el.dataset.to,suf=el.dataset.suf||'';if(RM){el.textContent=to+suf;return}const st=performance.now(),dur=1500;
+  (function f(n){const k=clamp((n-st)/dur),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e)+(k>=1?suf:'');if(k<1)requestAnimationFrame(f)})(st)})}
+function odo(root){$$('[data-odo]',root).forEach(el=>{const v=String(el.dataset.odo),suf=el.dataset.suf||'';
+  el.innerHTML=[...v].map(()=>`<span class="odo"><i>${'0123456789'.split('').map(d=>`<b>${d}</b>`).join('')}</i></span>`).join('')+(suf?`<span>${suf}</span>`:'');
+  const cols=$$('.odo i',el);cols.forEach(c=>{c.style.transition='none';c.style.transform='translateY(0)'});void el.offsetWidth;
+  cols.forEach((c,i)=>{c.style.transition='';c.style.transitionDelay=(i*.15)+'s';c.style.transform=`translateY(${-(+v[i])}em)`})})}
+onView($('#countA'),()=>countUp($('#countA')));onView($('#odoB'),()=>odo($('#odoB')));
+
+/* ============ LOADERS ============ */
+const LOADERS={
+  ldA(el){el.classList.remove('done');const pct=$('.pct',el),bar=$('.barl',el);if(RM){pct.textContent='100';el.classList.add('done');return}const st=performance.now();
+    (function f(n){const k=clamp((n-st)/1800),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;pct.textContent=Math.round(e*100);bar.style.width=e*100+'%';if(k<1)requestAnimationFrame(f);else setTimeout(()=>el.classList.add('done'),250)})(st)},
+  ldB(el){el.classList.remove('done');$$('.ld-stripes i',el).forEach((s,i)=>{s.style.transitionDelay=(RM?0:i*.08)+'s'});setTimeout(()=>el.classList.add('done'),RM?0:1400)},
+  ldC(el){el.classList.remove('done','up');void el.offsetWidth;setTimeout(()=>el.classList.add('up'),RM?0:200);setTimeout(()=>el.classList.add('done'),RM?0:2300)}
+};
+Object.keys(LOADERS).forEach(id=>onView($('#'+id),()=>LOADERS[id]($('#'+id))));
+
+/* ============ BUTTONS ============ */
+(()=>{const st=$('#magStage'),b=$('#mag'),sp=$('span',b);
+  st.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);const d=Math.hypot(x,y);
+    if(d<170){b.style.transform=`translate(${x*.35}px,${y*.35}px)`;sp.style.transform=`translate(${x*.15}px,${y*.15}px)`}else{b.style.transform='';sp.style.transform=''}});
+  st.addEventListener('pointerleave',()=>{b.style.transform='';sp.style.transform=''});})();
+
+/* ============ SCROLL STORY PREVIEWS (section 3) ============ */
+function scrolly(stage,fn){const sc=stage.closest('.sc'),track=stage.parentElement;let queued=false;
+  const run=()=>{queued=false;const max=track.offsetHeight-sc.clientHeight;fn(max>0?clamp(sc.scrollTop/max):0)};
+  sc.addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(run)}},{passive:true});run()}
+
+/* A: the photoshoot */
+(()=>{const st=$('#ps');if(!st)return;const fig=$('.ps-fig',st),flash=$('.flash',st),title=$('.ps-title',st),count=$('.ps-count',st);
+  const shots=[{t:"hi, i'm bhavi",src:'img/pose_front.png',flip:false},{t:'who she is',src:'img/pose_side.png',flip:false},{t:'what she made',src:'img/pose_side.png',flip:true},{t:"let's talk",src:'img/pose_back.png',flip:false}];
+  let cur=-1;
+  scrolly(st,p=>{const s=Math.min(3,Math.floor(p*4));if(s===cur)return;const first=cur<0;cur=s;const sh=shots[s];
+    fig.src=sh.src;fig.classList.toggle('flipx',sh.flip);
+    if(!first&&!RM){restart(fig,'pop');restart(flash)}
+    title.textContent=sh.t;count.textContent='0'+(s+1)+'/04';
+    $$('.pol',st).forEach(el=>el.classList.toggle('on',+el.dataset.step===s))});})();
+
+/* B: kalapeti pop-up book */
+(()=>{const st=$('#pb');if(!st)return;const L=$('.spread-l',st),R=$('.spread-r',st),leaf=$('.leaf',st),count=$('.pb-count',st);
+  const spreads=[
+    {l:'<span class="deva">कलापेटी</span><h4>bhavi\'s <em>art box</em></h4><p>scroll to open it</p>',
+     r:[{src:'img/chao.svg',s:'left:-4%;width:46%;height:60%'},{src:'img/pose_front.png',s:'left:30%;width:40%;height:104%'},{src:'img/track-u.svg',s:'left:66%;width:36%;height:48%'}]},
+    {l:'<h4>who <em>she is</em></h4><p>visual designer, founder, future. B.Des in Communication Design, Nirma University.</p>',
+     r:[{src:'img/photo_cut.png',s:'left:4%;width:42%;height:98%'},{src:'img/avatar.png',s:'left:46%;width:52%;height:52%'}]},
+    {l:'<h4>what <em>she made</em></h4><p>identity, packaging, apparel graphics, apps and illustration.</p>',
+     r:[{src:'img/justbee.jpg',s:'left:4%;width:44%;height:40%',card:true},{src:'img/chao.jpg',s:'left:52%;width:44%;height:40%',card:true},{src:'img/toledo-golf.svg',s:'left:14%;width:72%;height:44%;bottom:50%'}]},
+    {l:'<h4>let\'s <em>talk</em></h4><p>doshibhavii@gmail.com</p>',
+     r:[{src:'img/faces-in-focus.svg',s:'left:-2%;width:44%;height:50%'},{src:'img/pose_side.png',s:'left:40%;width:26%;height:104%'}]}
+  ];
+  const render=i=>{const sp=spreads[i];L.innerHTML=sp.l;
+    R.innerHTML=sp.r.map(it=>`<div class="popu${it.card?' card':''}" style="${it.s}"><img src="${it.src}" alt="" style="width:100%;height:100%;object-fit:${it.card?'cover':'contain'};object-position:bottom"></div>`).join('');
+    const pops=$$('.popu',R);if(RM)pops.forEach(p=>p.classList.add('on'));else setTimeout(()=>pops.forEach((p,k)=>setTimeout(()=>p.classList.add('on'),k*150)),60);
+    count.textContent='spread '+(i+1)+'/4'};
+  let cur=-1,t1=0,t2=0;
+  scrolly(st,p=>{const s=Math.min(3,Math.floor(p*4));if(s===cur)return;const first=cur<0;cur=s;
+    if(first||RM){render(s);return}
+    $$('.popu',R).forEach(el=>el.classList.remove('on'));
+    leaf.style.transition='none';leaf.classList.remove('flip');void leaf.offsetWidth;leaf.style.transition='';leaf.classList.add('flip');
+    clearTimeout(t1);clearTimeout(t2);
+    t1=setTimeout(()=>render(cur),420);t2=setTimeout(()=>{leaf.style.transition='none';leaf.classList.remove('flip')},850)});})();
+
+/* C: her mood board */
+(()=>{const st=$('#mb');if(!st)return;const fig=$('.mb-fig',st);
+  const items=[
+    {h:'<i style="background:#EB750A"></i>#EB750A',c:'sw',x:5,y:20,r:-8,at:.02},
+    {h:'<i style="background:#FFFADE;outline:1px solid #eee"></i>#FFFADE',c:'sw',x:17,y:28,r:6,at:.06},
+    {h:'<i style="background:#1F1712"></i>#1F1712',c:'sw',x:9,y:42,r:-3,at:.1},
+    {h:'joyous',c:'st',x:66,y:14,r:8,at:.16},
+    {h:'sassy',c:'st serif',x:74,y:28,r:-6,at:.2},
+    {h:'unstoppable',c:'st',x:56,y:84,r:-4,at:.24},
+    {h:'<img src="img/justbee.jpg" alt="">',c:'ph',x:70,y:44,r:7,at:.32},
+    {h:'<img src="img/chao.jpg" alt="">',c:'ph',x:3,y:60,r:-7,at:.38},
+    {h:'<img src="img/toledo.jpg" alt="">',c:'ph',x:72,y:64,r:-3,at:.44},
+    {h:'<img src="img/tracku.jpg" alt="">',c:'ph',x:20,y:74,r:5,at:.5},
+    {h:'<img src="img/chao.svg" alt="">',c:'dd',x:60,y:0,r:0,at:.58},
+    {h:'<img src="img/faces-in-focus.svg" alt="">',c:'dd',x:-6,y:2,r:0,at:.64},
+    {h:'<img src="img/avatar.png" alt="">',c:'dd',x:30,y:4,r:-6,at:.7},
+    {h:'future.',c:'st serif',x:26,y:88,r:3,at:.78}
+  ];
+  const els=items.map((it,i)=>{const d=document.createElement('div');d.className='mbi '+it.c;d.innerHTML=it.h;d.style.left=it.x+'%';d.style.top=it.y+'%';st.appendChild(d);
+    const ang=((i*137)%360)*Math.PI/180;it.dx=Math.cos(ang)*440;it.dy=Math.sin(ang)*440;return d});
+  scrolly(st,p=>{els.forEach((el,i)=>{const it=items[i];const k=RM?(p>=it.at?1:0):clamp((p-it.at)/.1),e=1-Math.pow(1-k,3);
+      el.style.opacity=k>0?1:0;el.style.transform=`translate(${it.dx*(1-e)}px,${it.dy*(1-e)}px) rotate(${it.r+(1-e)*it.r*6}deg) scale(${1+(1-e)*.6})`});
+    fig.style.transform=`translateX(-50%) rotate(${Math.sin(p*14)*1.2}deg)`});})();
+
+/* ============ REPLAY BUTTONS ============ */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-replay]');if(!b)return;const k=b.dataset.replay;
+  if(k==='rise'||k==='stk'||k==='lines')restart($('#'+k));
+  else if(k==='draw')$('#drawSvg').play();
+  else if(k==='countA')countUp($('#countA'));
+  else if(k==='odoB')odo($('#odoB'));
+  else if(LOADERS[k])LOADERS[k]($('#'+k));});
+</script>

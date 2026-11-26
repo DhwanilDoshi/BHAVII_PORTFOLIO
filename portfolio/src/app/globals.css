@@ -1,0 +1,212 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+/* Brand tokens. Cream + orange come straight from her PDF portfolio; night is the dark half of the page. */
+:root {
+  --cream: #fffade;
+  --paper: #fffdf0;
+  --orange: #eb750a;
+  --orange-deep: #b45300;
+  --ink: #1f1712;
+  --muted: #6b5b4d;
+  --night: #0b0907;
+  --night-2: #17110c;
+  --sand: #f4ead0;
+  --line: rgba(31, 23, 18, 0.12);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-orange: var(--orange);
+  --color-orange-deep: var(--orange-deep);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-sand: var(--sand);
+  --font-display: var(--font-anton), "Arial Narrow", Impact, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-montserrat), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-script: var(--font-allura), "Brush Script MT", cursive;
+}
+
+/* The html element paints the page; body stays transparent so the fixed 3D layer
+   (negative z-index) on the home page shows through. */
+html {
+  background-color: var(--cream);
+  /* faint graph paper: the whole site is her mood board */
+  background-image: linear-gradient(rgba(31, 23, 18, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31, 23, 18, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+body {
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--cream);
+}
+
+:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Giant condensed headlines */
+.display {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+}
+
+/* Sassy italic accents */
+.sass {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* Line reveal: each line sits in a mask and slides up */
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+.line-mask > span {
+  display: block;
+  will-change: transform;
+}
+
+/* Outline text for the personality sweep */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--ink);
+}
+
+/* Underline + arrow link (picker option 12C) */
+.ulink {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  padding-bottom: 0.15em;
+}
+.ulink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--orange);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.5s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.ulink:hover::after,
+.ulink:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.ulink .arr {
+  display: inline-block;
+  color: var(--orange);
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.ulink:hover .arr,
+.ulink:focus-visible .arr {
+  transform: translate(0.2em, -0.2em) rotate(-8deg);
+}
+
+/* Marquee ribbon */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+.marquee.reverse {
+  animation-direction: reverse;
+}
+
+/* Rotating badge */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  animation: spin 18s linear infinite;
+}
+
+/* 3D brand ring */
+@keyframes ring-spin {
+  from {
+    transform: rotateX(-14deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(-14deg) rotateY(-360deg);
+  }
+}
+.brand-ring {
+  transform-style: preserve-3d;
+  animation: ring-spin 26s linear infinite;
+}
+.brand-ring:hover {
+  animation-play-state: paused;
+}
+
+/* Doodle reveal: a soft diagonal wipe that "draws" her line art in */
+.doodle-reveal {
+  -webkit-mask-image: linear-gradient(115deg, #000 40%, transparent 60%);
+  mask-image: linear-gradient(115deg, #000 40%, transparent 60%);
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  /* Fully visible by default; the Doodle component hides it and wipes it in on scroll. */
+  -webkit-mask-position: 0% 0;
+  mask-position: 0% 0;
+}
+
+/* Thin vertical grid lines for the cinematic dark half */
+.grid-lines {
+  background-image: linear-gradient(to right, rgba(255, 250, 222, 0.06) 1px, transparent 1px);
+  background-size: calc(100% / 6) 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
